@@ -1,0 +1,43 @@
+[gd_scene format=4 uid="uid://guhiga2n5soy"]
+
+[ext_resource type="TileSet" path="res://resources/tilesets/arena_tileset.tres" id="1_j0r68"]
+[ext_resource type="PackedScene" path="res://scenes/actors/player.tscn" id="2_j0vxu"]
+[ext_resource type="PackedScene" path="res://scenes/actors/enemy_bat.tscn" id="7_wcbaq"]
+[ext_resource type="Script" path="res://scripts/world/main.gd" id="8_main1"]
+[ext_resource type="PackedScene" path="res://ui/level_up/level_up_screen.tscn" id="9_lvlup"]
+[ext_resource type="PackedScene" path="res://scenes/world/spawner.tscn" id="10_spwn"]
+[ext_resource type="PackedScene" path="res://ui/hud/hud.tscn" id="11_hud"]
+[ext_resource type="PackedScene" path="res://ui/death/death_screen.tscn" id="12_dth"]
+
+[node name="Main" type="Node2D" unique_id=1920782073]
+script = ExtResource("8_main1")
+
+[node name="NightTint" type="CanvasModulate" parent="." unique_id=1365987577]
+color = Color(0.58, 0.56, 0.72, 1)
+
+[node name="World" type="Node2D" parent="." unique_id=1555777538]
+y_sort_enabled = true
+
+[node name="FloorLayer" type="TileMapLayer" parent="World" unique_id=861883227]
+z_index = -2
+y_sort_enabled = true
+tile_set = ExtResource("1_j0r68")
+
+[node name="WallLayer" type="TileMapLayer" parent="World" unique_id=423826913]
+y_sort_enabled = true
+tile_set = ExtResource("1_j0r68")
+
+[node name="Player" parent="World" unique_id=908356301 instance=ExtResource("2_j0vxu")]
+
+[node name="EnemyBat" parent="World" unique_id=1272918172 instance=ExtResource("7_wcbaq")]
+position = Vector2(280, -100)
+
+[node name="Spawner" parent="World" instance=ExtResource("10_spwn")]
+
+[node name="UILayer" type="CanvasLayer" parent="."]
+
+[node name="Hud" parent="UILayer" instance=ExtResource("11_hud")]
+
+[node name="LevelUpScreen" parent="UILayer" instance=ExtResource("9_lvlup")]
+
+[node name="DeathScreen" parent="UILayer" instance=ExtResource("12_dth")]
