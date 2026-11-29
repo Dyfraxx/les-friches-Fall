@@ -3,6 +3,10 @@ on:
   workflow_dispatch:
   push:
     branches: [friches-survivors]
+    paths-ignore: ["*.md", "ASSETS.json"]
+concurrency:
+  group: friches-production-${{ github.ref }}
+  cancel-in-progress: true
 permissions:
   contents: read
 jobs:
@@ -31,6 +35,15 @@ jobs:
         run: godot --headless --path . --import
       - name: Smoke test
         run: godot --headless --path . -s res://scripts/ci/smoke_test.gd
+      - name: Full regression suite
+        shell: bash
+        run: |
+          set -euo pipefail
+          for f in scripts/ci/test_*.gd; do
+            echo "::group::$f"
+            timeout 90 godot --headless --path . -s "res://$f"
+            echo "::endgroup::"
+          done
       - name: Export Windows
         run: |
           mkdir -p build
