@@ -17,7 +17,8 @@ for hero in ("bulbzy","bzzz","skratch"):
         run(hero,[blender,"--factory-startup","-b","--python-exit-code","1","-P",game/"tools/render_textured_heroes.py","--",src,root/"approved_sprites"/hero])
     else:
         print("Missing",src)
-for script in ("import_approved_sprites.py","integrate_landmarks.py","integrate_bestiary.py","finish_local_assets.py","generate_industrial_audio.py"):
+        report.append({"step":hero,"exit":1})
+for script in ("import_approved_sprites.py","integrate_landmarks.py","integrate_bestiary.py","integrate_bosses.py","finish_local_assets.py","generate_industrial_audio.py"):
     run(script,[sys.executable,game/"tools"/script])
 print("Report:",root/"LOCAL_FINISH_REPORT.json")
 sys.exit(int(any(r["exit"]!=0 for r in report)))

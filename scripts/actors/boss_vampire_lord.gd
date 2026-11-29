@@ -61,9 +61,10 @@ func _ready() -> void:
 	if _sprite != null and ResourceLoader.exists(custom_path):
 		var texture_resource: Resource = load(custom_path)
 		if texture_resource is Texture2D:
-			_friches_frames.clear()
-			_friches_frames.append(texture_resource)
+			_friches_frames = [texture_resource]
 			_sprite.texture = texture_resource
+			_sprite.scale = Vector2.ONE * (150.0 / maxf(1.0, float(_sprite.texture.get_height())))
+			_sprite.offset = Vector2(0, -float(_sprite.texture.get_height()) * 0.45)
 			_base_tint = Color.WHITE
 			_sprite.self_modulate = Color.WHITE
 			var unlit := CanvasItemMaterial.new()
