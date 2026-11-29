@@ -20,6 +20,9 @@ var hp: int = 10
 var is_dead: bool = false
 var pool_key: String = ""
 var _bob_time: float = 0.0
+var _friches_frames: Array[Texture2D] = []
+var _friches_clock: float = 0.0
+static var _friches_cache: Dictionary = {}
 var _base_sprite_y: float = 0.0
 var _knockback_vel: Vector2 = Vector2.ZERO
 
@@ -38,6 +41,7 @@ func _ready() -> void:
 		hp = max_hp
 	if _sprite != null:
 		_base_sprite_y = _sprite.position.y
+		_load_friches_frames()
 	if target == null:
 		target = get_tree().get_first_node_in_group("player") as Node2D
 
@@ -134,8 +138,32 @@ func _update_visual(to_target: Vector2, delta: float) -> void:
 	if _sprite == null:
 		return
 	_bob_time += delta * BOB_SPEED
+	if not _friches_frames.is_empty():
+		_friches_clock += delta * 9.0
+		_sprite.texture = _friches_frames[int(_friches_clock) % _friches_frames.size()]
 	var flap: float = sin(_bob_time)
 	_sprite.position.y = _base_sprite_y - absf(flap) * BOB_AMPLITUDE
 	_sprite.scale = Vector2(1.0 + flap * 0.06, 1.0 - flap * 0.08)
 	if absf(to_target.x) > 4.0:
 		_sprite.flip_h = to_target.x > 0.0
+
+
+func _load_friches_frames() -> void:
+	var key: String = data_path.get_file().get_basename()
+	if key.is_empty():
+		return
+	if _friches_cache.has(key):
+		var cached: Variant = _friches_cache[key]
+		if cached is Array:
+			_friches_frames.assign(cached)
+	else:
+		for i: int in range(32):
+			var path: String = "res://assets/friches/enemies/%s/%02d.png" % [key, i]
+			if not ResourceLoader.exists(path):
+				break
+			var resource: Resource = load(path)
+			if resource is Texture2D:
+				_friches_frames.append(resource)
+		_friches_cache[key] = _friches_frames
+	if not _friches_frames.is_empty():
+		_sprite.texture = _friches_frames[0]
