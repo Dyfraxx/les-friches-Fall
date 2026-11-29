@@ -276,13 +276,17 @@ static func _spawn_prop(
 		sprite.texture = tex
 		sprite.offset = Vector2(0.0, -float(tex.get_height()) * 0.42)
 		if tex.resource_path.begins_with("res://assets/friches/"):
-			var factor: float = minf(1.0, minf(112.0 / float(tex.get_width()), 106.0 / float(tex.get_height())))
+			var car_slot: int = tex.resource_path.get_file().get_basename().trim_prefix("prop_").to_int()
+			var is_vehicle: bool = car_slot >= 6 and car_slot <= 15
+			var width_limit: float = 190.0 if is_vehicle else 112.0
+			var height_limit: float = 145.0 if is_vehicle else 106.0
+			var factor: float = minf(1.0, minf(width_limit / float(tex.get_width()), height_limit / float(tex.get_height())))
 			sprite.scale = Vector2.ONE * factor
 			var collider: CollisionShape2D = prop.get_node_or_null("CollisionShape2D") as CollisionShape2D
 			if collider != null:
-				var half_width: float = clampf(float(tex.get_width()) * factor * 0.38, 18.0, 48.0)
+				var half_width: float = clampf(float(tex.get_width()) * factor * 0.38, 18.0, 76.0)
 				var footprint: ConvexPolygonShape2D = ConvexPolygonShape2D.new()
-				footprint.points = PackedVector2Array([Vector2(0, -22), Vector2(half_width, -8), Vector2(0, 6), Vector2(-half_width, -8)])
+				footprint.points = PackedVector2Array([Vector2(0, -half_width * 0.48 - 8), Vector2(half_width, -8), Vector2(0, half_width * 0.48 - 8), Vector2(-half_width, -8)])
 				collider.shape = footprint
 
 	if with_torch:
