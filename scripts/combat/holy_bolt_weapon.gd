@@ -69,6 +69,8 @@ func _physics_process(delta: float) -> void:
 
 func fire_volley() -> void:
 	var aim: Vector2 = _pick_direction()
+	if _controller != null and _controller.get_parent().has_method("play_action_animation"):
+		_controller.get_parent().call("play_action_animation", "shoot", aim)
 	for i: int in range(volley_count):
 		var spread: float = (float(i) - float(volley_count - 1) * 0.5) * 0.24
 		_fire_direction(aim.rotated(spread))

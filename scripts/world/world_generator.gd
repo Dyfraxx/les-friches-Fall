@@ -323,7 +323,7 @@ static func _spawn_prop(
 			var car_slot: int = tex.resource_path.get_file().get_basename().trim_prefix("prop_").to_int()
 			var is_vehicle: bool = car_slot >= 6 and car_slot <= 15
 			var is_landmark: bool = tex.resource_path.begins_with("res://assets/friches/landmarks/")
-			if is_landmark:
+			if tex.resource_path.begins_with("res://assets/friches/"):
 				var material_unlit := CanvasItemMaterial.new()
 				material_unlit.light_mode = CanvasItemMaterial.LIGHT_MODE_UNSHADED
 				sprite.material = material_unlit

@@ -71,7 +71,10 @@ func _physics_process(delta: float) -> void:
 
 
 func swing() -> WhipAttack:
-	return _spawn_swing(_choose_facing_right())
+	var facing: bool = _choose_facing_right()
+	if _controller != null and _controller.get_parent().has_method("play_action_animation"):
+		_controller.get_parent().call("play_action_animation", "attack", Vector2.RIGHT if facing else Vector2.LEFT)
+	return _spawn_swing(facing)
 
 
 func _spawn_swing(facing_right: bool) -> WhipAttack:

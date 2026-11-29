@@ -10,6 +10,8 @@ extends CharacterBody2D
 @export var camera_look_ahead: float = 24.0
 @export var camera_look_smooth: float = 4.5
 
+var _action_anim_left: float = 0.0
+var _last_direction: Vector2 = Vector2.RIGHT
 var _dash_cooldown: float = 0.0
 var _dash_time: float = 0.0
 var _dash_direction: Vector2 = Vector2.RIGHT
@@ -45,9 +47,13 @@ func _physics_process(delta: float) -> void:
 	_dash_cooldown = maxf(0.0, _dash_cooldown - delta)
 	if not _is_dead:
 		var input_dir: Vector2 = Input.get_vector("move_left", "move_right", "move_up", "move_down")
+		_action_anim_left = maxf(0.0, _action_anim_left - delta)
+		if input_dir != Vector2.ZERO:
+			_last_direction = input_dir.normalized()
 		if Input.is_action_just_pressed("dash") and _dash_cooldown <= 0.0:
-			_dash_direction = input_dir.normalized() if input_dir != Vector2.ZERO else Vector2.LEFT if _anim_sprite.flip_h else Vector2.RIGHT
+			_dash_direction = _last_direction
 			_dash_time = 0.16
+			play_action_animation("dodge", _dash_direction)
 			_dash_cooldown = 1.1
 			_invuln_timer = maxf(_invuln_timer, 0.22)
 		if _dash_time > 0.0:
@@ -143,6 +149,8 @@ func _update_visual(input_dir: Vector2, delta: float) -> void:
 	if _anim_sprite == null:
 		return
 
+	if _action_anim_left > 0.0:
+		return
 	if input_dir.y < -0.1:
 		_facing_back = true
 	elif input_dir.y > 0.1:
@@ -232,3 +240,21 @@ func _load_friches_hero(state: Node) -> void:
 		if frames is SpriteFrames:
 			_anim_sprite.sprite_frames = frames
 			_anim_sprite.play(&"idle_se")
+
+
+func play_action_animation(kind: String, direction: Vector2 = Vector2.ZERO) -> void:
+	if _anim_sprite == null or _anim_sprite.sprite_frames == null or _is_dead:
+		return
+	if _dash_time > 0.0 and kind != "dodge":
+		return
+	if absf(direction.y) > 0.1:
+		_facing_back = direction.y < 0.0
+	if absf(direction.x) > 0.1:
+		_anim_sprite.flip_h = direction.x < 0.0
+	var clip: StringName = StringName(kind + ("_ne" if _facing_back else "_se"))
+	if not _anim_sprite.sprite_frames.has_animation(clip):
+		return
+	_anim_sprite.speed_scale = 1.0
+	_anim_sprite.play(clip)
+	_anim_sprite.set_frame_and_progress(0, 0.0)
+	_action_anim_left = float(_anim_sprite.sprite_frames.get_frame_count(clip)) / maxf(1.0, _anim_sprite.sprite_frames.get_animation_speed(clip))

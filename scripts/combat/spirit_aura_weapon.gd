@@ -91,6 +91,8 @@ func _physics_process(delta: float) -> void:
 
 
 func pulse_damage() -> int:
+	if _controller != null and _controller.get_parent().has_method("play_action_animation"):
+		_controller.get_parent().call("play_action_animation", "attack")
 	_pulse_visual = 0.2
 	if _ring != null:
 		_ring.show()
