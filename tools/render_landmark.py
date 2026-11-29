@@ -16,12 +16,15 @@ scene=bpy.context.scene
 bpy.ops.object.camera_add(location=center+Vector((1,-1,.85)).normalized()*size*3)
 cam=bpy.context.object;cam.rotation_euler=(center-cam.location).to_track_quat("-Z","Y").to_euler()
 cam.data.type="ORTHO";cam.data.ortho_scale=size*2.15;cam.data.clip_end=max(1000,size*10);scene.camera=cam
-for vec,power in [((1,-2,3),1000),((-2,1,2),450)]:
+for vec,power in [((1,-2,3),650),((-2,1,2),180)]:
     bpy.ops.object.light_add(type="AREA",location=center+Vector(vec)*size)
     light=bpy.context.object;light.data.energy=power*size**2;light.data.shape="DISK";light.data.size=size*2
     light.rotation_euler=(center-light.location).to_track_quat("-Z","Y").to_euler()
 scene.world=bpy.data.worlds.new("World");scene.world.use_nodes=True
-scene.world.node_tree.nodes["Background"].inputs[0].default_value=(.35,.35,.35,1)
+scene.world.node_tree.nodes["Background"].inputs[0].default_value=(.16,.16,.16,1)
+scene.view_settings.view_transform="Standard"
+scene.view_settings.exposure=-0.65
+scene.view_settings.gamma=1.0
 scene.render.engine="CYCLES";scene.cycles.device="CPU";scene.cycles.samples=12
 scene.render.threads_mode="FIXED";scene.render.threads=2
 scene.render.resolution_x=768;scene.render.resolution_y=768;scene.render.resolution_percentage=100
