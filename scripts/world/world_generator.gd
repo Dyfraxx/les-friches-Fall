@@ -32,7 +32,8 @@ static func generate(
 	brazier_count: int = 8,
 	min_prop_spacing: float = 135.0,
 	spawn_safe_radius: float = 175.0,
-	seed_override: int = 0
+	seed_override: int = 0,
+	sector: int = 0
 ) -> int:
 	var rng: RandomNumberGenerator = RandomNumberGenerator.new()
 	if seed_override != 0:
@@ -42,7 +43,7 @@ static func generate(
 	var used_seed: int = rng.seed
 
 	_clear_existing_props(world)
-	_generate_tile_layers(floor_layer, wall_layer, arena_half_extents, used_seed)
+	_generate_tile_layers(floor_layer, wall_layer, arena_half_extents, used_seed, sector)
 	_generate_props(
 		world,
 		rng,
@@ -50,7 +51,8 @@ static func generate(
 		prop_count,
 		brazier_count,
 		min_prop_spacing,
-		spawn_safe_radius
+		spawn_safe_radius,
+		sector
 	)
 	return used_seed
 
@@ -68,7 +70,8 @@ static func _generate_tile_layers(
 	floor_layer: TileMapLayer,
 	wall_layer: TileMapLayer,
 	arena_half_extents: Vector2,
-	noise_seed: int
+	noise_seed: int,
+	sector: int = 0
 ) -> void:
 	if floor_layer == null:
 		return
@@ -108,7 +111,7 @@ static func _generate_tile_layers(
 					wall_layer.set_cell(cell, 0, TILE_WATER)
 				continue
 
-			var floor_atlas: Vector2i = _pick_floor_tile(local_pos, biome_noise, path_noise, cell)
+			var floor_atlas: Vector2i = _pick_floor_tile(local_pos, biome_noise, path_noise, cell, sector)
 			floor_layer.set_cell(cell, 0, floor_atlas)
 
 
@@ -116,8 +119,18 @@ static func _pick_floor_tile(
 	local_pos: Vector2,
 	biome_noise: FastNoiseLite,
 	path_noise: FastNoiseLite,
-	cell: Vector2i
+	cell: Vector2i,
+	sector: int = 0
 ) -> Vector2i:
+	# Sector-specific road patterns, all using existing tiles and collision-free lanes.
+	if sector == 1:
+		if absf(local_pos.y) < 105.0 or absf(local_pos.x) < 125.0:
+			return TILE_COBBLESTONE
+		return TILE_DIRT if biome_noise.get_noise_2d(float(cell.x), float(cell.y)) > -0.15 else TILE_GRAVEYARD_SOIL
+	if sector == 2:
+		if absf(local_pos.y) < 105.0 or absf(local_pos.x) < 125.0 or absf(absf(local_pos.x) - 580.0) < 90.0:
+			return TILE_COBBLESTONE
+		return TILE_GRAVEYARD_SOIL if biome_noise.get_noise_2d(float(cell.x), float(cell.y)) > 0.1 else TILE_COBBLESTONE
 	# Central cobblestone plaza around player spawn.
 	if absf(local_pos.y) < 105.0 or absf(local_pos.x) < 125.0:
 		return TILE_COBBLESTONE
@@ -143,7 +156,8 @@ static func _generate_props(
 	prop_count: int,
 	brazier_count: int,
 	min_prop_spacing: float,
-	spawn_safe_radius: float
+	spawn_safe_radius: float,
+	sector: int = 0
 ) -> void:
 	if world == null:
 		return
@@ -197,6 +211,15 @@ static func _generate_props(
 			break
 		placed_positions.append(pos)
 		var tex: Texture2D = local_textures[rng.randi_range(0, local_textures.size() - 1)]
+		if sector == 1:
+			# Prefer wide silhouettes in the scrapyard, without assuming numbered asset identities.
+			var wide: Texture2D = local_textures[rng.randi_range(0, local_textures.size() - 1)]
+			if float(wide.get_width()) / maxf(1.0, float(wide.get_height())) > float(tex.get_width()) / maxf(1.0, float(tex.get_height())):
+				tex = wide
+		elif sector == 2:
+			var tall: Texture2D = local_textures[rng.randi_range(0, local_textures.size() - 1)]
+			if float(tall.get_height()) / maxf(1.0, float(tall.get_width())) > float(tex.get_height()) / maxf(1.0, float(tex.get_width())):
+				tex = tall
 		_spawn_prop(world, pos, tex, false, "PropBlock%d" % prop_index)
 		prop_index += 1
 
