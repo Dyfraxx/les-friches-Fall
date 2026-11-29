@@ -85,7 +85,7 @@ func _on_level_up(new_level: int) -> void:
 
 func open_for_level(new_level: int) -> void:
 	if _title_label != null:
-		_title_label.text = "LEVEL %d — CHOOSE AN UPGRADE" % new_level
+		_title_label.text = "NIVEAU %d — CHOISIS UNE AMÉLIORATION" % new_level
 	_roll_choices()
 	_update_action_buttons()
 	visible = true
@@ -127,7 +127,7 @@ func _build_candidate_pool() -> Array[Dictionary]:
 	for wd: WeaponData in WEAPON_DATAS:
 		if wd == null:
 			continue
-		if save_mgr != null and save_mgr.has_method("is_unlocked"):
+		if (ctrl == null or not ctrl.has_weapon(wd.id)) and save_mgr != null and save_mgr.has_method("is_unlocked"):
 			if save_mgr.call("is_unlocked", wd.id) != true:
 				continue
 		if ctrl != null and ctrl.has_weapon(wd.id):
@@ -136,14 +136,14 @@ func _build_candidate_pool() -> Array[Dictionary]:
 				pool.append({
 					"id": "weapon:" + wd.id,
 					"weapon_data": wd,
-					"title": "%s Lv.%d" % [wd.display_name, next_lvl],
-					"desc": "Upgrade %s (+damage & speed)." % wd.display_name,
+					"title": "%s Niv.%d" % [wd.display_name, next_lvl],
+					"desc": "%s : dégâts et cadence améliorés." % wd.display_name,
 				})
 		elif wd.weapon_scene != null:
 			pool.append({
 				"id": "weapon:" + wd.id,
 				"weapon_data": wd,
-				"title": "New: %s" % wd.display_name,
+				"title": "Nouvelle arme : %s" % wd.display_name,
 				"desc": wd.description,
 			})
 	var run_state: Node = get_tree().root.get_node_or_null("RunState")
@@ -237,7 +237,7 @@ func _update_action_buttons() -> void:
 	if run_state != null:
 		var left_v: Variant = run_state.get("rerolls_left")
 		left = left_v if left_v is int else 0
-	_reroll_button.text = "Reroll (%d)" % left
+	_reroll_button.text = "Relancer (%d)" % left
 	_reroll_button.disabled = left <= 0
 
 
