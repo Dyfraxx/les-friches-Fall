@@ -1,0 +1,2 @@
+# Reprise
+Lire PRODUCTION.md, TASKS.md, ASSETS.json, CHANGELOG.md, QA_REPORT.md. Utiliser uniquement friches-survivors; main est la base originale. Vérifier les derniers runs GitHub Actions et les journaux des jobs en échec avant toute modification. Garder les assets privés hors du dépôt public; assembler localement. Ne pas livrer de version intermédiaire. Ne pas annoncer de réussite sans preuve. Priorité P0 avant enrichissement.
