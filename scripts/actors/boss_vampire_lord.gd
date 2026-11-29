@@ -24,7 +24,8 @@ func _ready() -> void:
 	var state: Node = get_node_or_null("/root/RunState")
 	if state != null:
 		var selected: Variant = state.get("selected_sector")
-		_sector = clampi(selected, 0, 2) if selected is int else 0
+		var sector_id: int = selected if selected is int else 0
+		_sector = clampi(sector_id, 0, 2)
 	match _sector:
 		0:
 			boss_name = "Le Collecteur"
