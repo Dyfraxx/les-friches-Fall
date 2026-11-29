@@ -30,6 +30,7 @@ func _ready() -> void:
 		var speed_value: Variant = state.call("hero_speed")
 		if speed_value is float:
 			move_speed *= speed_value
+	_load_friches_hero(state)
 	if _hurtbox != null:
 		_hurtbox.area_entered.connect(_on_hurtbox_area_entered)
 
@@ -199,3 +200,18 @@ func _check_overlapping_hitboxes() -> void:
 			var hitbox: Hitbox = area as Hitbox
 			take_damage(hitbox.damage)
 			return
+
+
+func _load_friches_hero(state: Node) -> void:
+	if state == null or _anim_sprite == null:
+		return
+	var value: Variant = state.get("selected_hero")
+	var hero: String = value if value is String else ""
+	if hero.is_empty():
+		return
+	var path: String = "res://assets/friches/heroes/%s.tres" % hero
+	if ResourceLoader.exists(path):
+		var frames: Resource = load(path)
+		if frames is SpriteFrames:
+			_anim_sprite.sprite_frames = frames
+			_anim_sprite.play(&"idle_se")
