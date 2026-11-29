@@ -17,7 +17,8 @@ func select_hero(hero: String) -> void:
 
 func hero_speed() -> float:
 	var profile: Dictionary = HEROES.get(selected_hero, {})
-	return float(profile.get("speed", 1.0))
+	var speed_value: Variant = profile.get("speed", 1.0)
+	return speed_value if speed_value is float else 1.0
 
 var time_sec: float = 0.0
 var xp: int = 0
@@ -38,7 +39,8 @@ func reset() -> void:
 	xp = 0
 	level = DEFAULT_LEVEL
 	var profile: Dictionary = HEROES.get(selected_hero, {})
-	max_hp = int(profile.get("hp", DEFAULT_MAX_HP))
+	var hp_value: Variant = profile.get("hp", DEFAULT_MAX_HP)
+	max_hp = hp_value if hp_value is int else DEFAULT_MAX_HP
 	hp = max_hp
 	gold = 0
 	rerolls_left = DEFAULT_REROLLS
