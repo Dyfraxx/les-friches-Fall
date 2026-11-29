@@ -29,7 +29,7 @@ rig.animation_data_create()
 for track in rig.animation_data.nla_tracks:track.mute=True
 report={}
 for kind,count in [("idle",4),("walk",8),("run",8),("attack",6),("shoot",6),("dodge",4),("death",6)]:
-    a=next((x for x in actions if kind in x.name.lower()),None)
+    a=next((x for x in actions if kind in x.name.lower() or (kind == 'dodge' and 'dash' in x.name.lower())),None)
     if a is None:
         report[kind]="missing";continue
     rig.animation_data.action=a
@@ -42,7 +42,9 @@ for kind,count in [("idle",4),("walk",8),("run",8),("attack",6),("shoot",6),("do
         for i in range(count):
             frame=start+(end-start)*i/(count if kind in ("idle","walk","run") else max(1,count-1))
             scene.frame_set(int(frame),subframe=frame-int(frame))
-            scene.render.filepath=str(folder/f"{i:03}.png")
+            target=folder/f"{i:03}.png"
+            if target.is_file() and target.stat().st_size>100 and "--refresh" not in sys.argv:continue
+            scene.render.filepath=str(target)
             bpy.ops.render.render(write_still=True)
     report[kind]="rendered"
 (out/"report.json").write_text(json.dumps(report,indent=2))

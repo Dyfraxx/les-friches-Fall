@@ -59,7 +59,14 @@ func _ready() -> void:
 	if _sprite != null and ResourceLoader.exists(custom_path):
 		var texture_resource: Resource = load(custom_path)
 		if texture_resource is Texture2D:
+			_friches_frames.clear()
+			_friches_frames.append(texture_resource)
 			_sprite.texture = texture_resource
+			_base_tint = Color.WHITE
+			_sprite.self_modulate = Color.WHITE
+			var unlit := CanvasItemMaterial.new()
+			unlit.light_mode = CanvasItemMaterial.LIGHT_MODE_UNSHADED
+			_sprite.material = unlit
 	var bus: Node = get_tree().root.get_node_or_null("EventBus")
 	if bus != null:
 		bus.emit_signal("boss_spawned", boss_name, max_hp)
@@ -106,6 +113,11 @@ func _update_phase() -> void:
 		hitbox.set("damage", roundi(float(data.contact_damage) * (1.0 + 0.2 * float(phase - 1))))
 	if _sprite != null:
 		_sprite.self_modulate = _base_tint * (Color(1.0, 0.75, 0.55) if phase == 2 else Color(1.0, 0.45, 0.35))
+
+func _update_visual(to_target: Vector2, delta: float) -> void:
+	super._update_visual(to_target, delta)
+	if _sprite != null and not _friches_frames.is_empty():
+		_sprite.scale = Vector2.ONE * (150.0 / maxf(1.0, float(_sprite.texture.get_height())))
 
 ## Telegraph a ground attack; player can evade before the impact.
 func _physics_process(delta: float) -> void:

@@ -111,9 +111,10 @@ func take_damage(amount: int) -> void:
 		HitFeedback.spawn_damage_number(get_tree(), global_position, amount, true)
 
 	if current_hp <= 0:
+		play_action_animation("death")
 		_is_dead = true
 		velocity = Vector2.ZERO
-		if _anim_sprite != null:
+		if _anim_sprite != null and not String(_anim_sprite.animation).begins_with("death_"):
 			_anim_sprite.stop()
 		if event_bus != null:
 			event_bus.emit_signal("player_died")
@@ -238,6 +239,9 @@ func _load_friches_hero(state: Node) -> void:
 	if ResourceLoader.exists(path):
 		var frames: Resource = load(path)
 		if frames is SpriteFrames:
+			var unlit := CanvasItemMaterial.new()
+			unlit.light_mode = CanvasItemMaterial.LIGHT_MODE_UNSHADED
+			_anim_sprite.material = unlit
 			_anim_sprite.sprite_frames = frames
 			_anim_sprite.play(&"idle_se")
 
@@ -245,7 +249,7 @@ func _load_friches_hero(state: Node) -> void:
 func play_action_animation(kind: String, direction: Vector2 = Vector2.ZERO) -> void:
 	if _anim_sprite == null or _anim_sprite.sprite_frames == null or _is_dead:
 		return
-	if _dash_time > 0.0 and kind != "dodge":
+	if _dash_time > 0.0 and kind != "dodge" and kind != "death":
 		return
 	if absf(direction.y) > 0.1:
 		_facing_back = direction.y < 0.0
