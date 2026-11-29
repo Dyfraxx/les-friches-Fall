@@ -6,8 +6,8 @@ func _init() -> void:
 func _run() -> void:
 	var state: Node = root.get_node("RunState")
 	var scene: PackedScene = load("res://scenes/actors/boss_vampire_lord.tscn")
-	var names: Array[String] = ["Le Collecteur", "Le Broyeur", "Le Contremaître"]
-	for sector: int in range(3):
+	var names: Array[String] = ["Le Collecteur", "Le Broyeur", "Le Contremaître", "Le Dérailleur", "L'Avaleur", "Le Préfet", "Le Régulateur", "La Racine"]
+	for sector: int in range(8):
 		state.set("selected_sector", sector)
 		var boss: BossVampireLord = scene.instantiate() as BossVampireLord
 		root.add_child(boss)

@@ -141,9 +141,14 @@ func _update_visual(to_target: Vector2, delta: float) -> void:
 	if not _friches_frames.is_empty():
 		_friches_clock += delta * 9.0
 		_sprite.texture = _friches_frames[int(_friches_clock) % _friches_frames.size()]
-	var flap: float = sin(_bob_time)
-	_sprite.position.y = _base_sprite_y - absf(flap) * BOB_AMPLITUDE
-	_sprite.scale = Vector2(1.0 + flap * 0.06, 1.0 - flap * 0.08)
+	if _friches_frames.is_empty():
+		var flap: float = sin(_bob_time)
+		_sprite.position.y = _base_sprite_y - absf(flap) * BOB_AMPLITUDE
+		_sprite.scale = Vector2(1.0 + flap * 0.06, 1.0 - flap * 0.08)
+	else:
+		_sprite.position.y = _base_sprite_y
+		_sprite.scale = Vector2.ONE * (64.0 / maxf(1.0, float(_sprite.texture.get_height())))
+		_sprite.offset = Vector2(0, -float(_sprite.texture.get_height()) * 0.45)
 	if absf(to_target.x) > 4.0:
 		_sprite.flip_h = to_target.x > 0.0
 
@@ -166,3 +171,6 @@ func _load_friches_frames() -> void:
 		_friches_cache[key] = _friches_frames
 	if not _friches_frames.is_empty():
 		_sprite.texture = _friches_frames[0]
+		var unlit := CanvasItemMaterial.new()
+		unlit.light_mode = CanvasItemMaterial.LIGHT_MODE_UNSHADED
+		_sprite.material = unlit

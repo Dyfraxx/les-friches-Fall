@@ -7,14 +7,14 @@ blender=Path(r"C:\Program Files\Blender Foundation\Blender 5.3\blender.exe")
 inventory=json.loads((root/"ASSETS_LOCAL.json").read_text(encoding="utf-8-sig"))["inventory"]
 out=game/"assets/friches/landmarks";out.mkdir(parents=True,exist_ok=True)
 groups=[
-["bulbzy","boucherie_mecanisee","pharmacie_des_mauvais_remedes","rue_de_la_soif"],
-["surplus_de_la_casse","casse_de_vaisseaux"],
-["friches_usine_13","l_usine_oubliee","l_incinerie_recyclage"],
+["bulbzy","boucherie_mecanisee","pharmacie_des_mauvais_remedes","rue_de_la_soif","cuisine_moleculaire_clandestine","observatoire_des_ordures_celestes","rue_de_la_pisse","passage_pieton"],
+["surplus_de_la_casse","casse_de_vaisseaux","garage","recyclerie_des_souvenirs"],
+["friches_usine_13","l_usine_oubliee","l_incinerie_recyclage","radioactive_laundromat","psychedelic_laboratory"],
 ["la_vieille_gare","gare_de_la_manchette","gare_de_la_loose"],
 ["la_friche_recyclerie","le_grand_foutoir"],
-["commissariat_des_oublies","rond_point_gilets_troues"],
-["banque_oligarchie_coupole","batiment_officiel_coupole","palais_champignon"],
-["friches_usine_13","la_friche_recyclerie"]]
+["commissariat_des_oublies","rond_point_gilets_troues","statue_monumentale_rebellion","bureau_plaintes_inutiles"],
+["banque_oligarchie_coupole","batiment_officiel_coupole","palais_champignon","prison_club_med","villa_oligarchie_cloture"],
+["refuge_creatures_rejetees","musee_des_ruines","friches_usine_13","la_friche_recyclerie"]]
 def norm(s):return unicodedata.normalize("NFKD",s).encode("ascii","ignore").decode().lower()
 report=[]
 for sector,terms in enumerate(groups):
