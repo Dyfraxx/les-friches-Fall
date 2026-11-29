@@ -23,6 +23,7 @@ const DEFAULT_WHIP_DATA: WeaponData = preload("res://resources/weapons/whip.tres
 
 var _cooldown_timer: float = 0.0
 var _alternate_right: bool = true
+var _upgrade_count: int = 0
 var _controller: WeaponController = null
 var _applying_data: bool = false
 var _cooldown_overridden: bool = false
@@ -51,6 +52,9 @@ func set_controller(controller: WeaponController) -> void:
 
 
 func upgrade() -> void:
+	_upgrade_count += 1
+	attack_size += Vector2(12.0, 5.0)
+	reach_offset += 4.0
 	damage = maxi(roundi(float(damage) * 1.25), damage + 3)
 	cooldown = maxf(0.25, cooldown * 0.9)
 
@@ -61,11 +65,16 @@ func _physics_process(delta: float) -> void:
 	_cooldown_timer -= delta
 	if _cooldown_timer <= 0.0 and (_controller == null or _controller.wants_attack(&"attack_primary")):
 		_cooldown_timer = effective_cd
-		swing()
+		var first: WhipAttack = swing()
+		if _upgrade_count >= 4:
+			_spawn_swing(first.position.x < 0.0)
 
 
 func swing() -> WhipAttack:
-	var facing_right: bool = _choose_facing_right()
+	return _spawn_swing(_choose_facing_right())
+
+
+func _spawn_swing(facing_right: bool) -> WhipAttack:
 	var attack: WhipAttack = WHIP_ATTACK_SCENE.instantiate() as WhipAttack
 	var dir_sign: float = 1.0 if facing_right else -1.0
 	var dmg_mult: float = _controller.damage_multiplier if _controller != null else 1.0
