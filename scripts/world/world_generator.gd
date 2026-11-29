@@ -14,13 +14,7 @@ const TILE_GRAVEYARD_SOIL: Vector2i = Vector2i(3, 0)
 const TILE_WATER: Vector2i = Vector2i(4, 0)
 
 const PROP_TEXTURES: Array[Texture2D] = [
-	preload("res://assets/props/gravestones_group.png"),
-	preload("res://assets/props/gravestone_cross.png"),
-	preload("res://assets/props/gravestone_right.png"),
-	preload("res://assets/props/gravestones_left_front.png"),
-	preload("res://assets/props/tree_dead.png"),
 	preload("res://assets/props/pillar.png"),
-	preload("res://assets/props/skull_pile.png"),
 	preload("res://assets/props/barrel.png"),
 	preload("res://assets/props/crate.png"),
 ]
@@ -125,7 +119,7 @@ static func _pick_floor_tile(
 	cell: Vector2i
 ) -> Vector2i:
 	# Central cobblestone plaza around player spawn.
-	if local_pos.length() < 150.0:
+	if absf(local_pos.y) < 105.0 or absf(local_pos.x) < 125.0:
 		return TILE_COBBLESTONE
 
 	var p_val: float = absf(path_noise.get_noise_2d(float(cell.x), float(cell.y)))
@@ -136,10 +130,10 @@ static func _pick_floor_tile(
 
 	var b_val: float = biome_noise.get_noise_2d(float(cell.x), float(cell.y))
 	if b_val > 0.24:
-		return TILE_GRASS
+		return TILE_COBBLESTONE
 	if b_val < -0.28:
 		return TILE_DIRT
-	return TILE_GRAVEYARD_SOIL
+	return TILE_COBBLESTONE
 
 
 static func _generate_props(
@@ -245,7 +239,7 @@ static func _is_position_valid(
 ) -> bool:
 	if absf(candidate.x) > extents.x or absf(candidate.y) > extents.y:
 		return false
-	if candidate.length() < safe_radius:
+	if candidate.length() < safe_radius or absf(candidate.y) < 140.0 or absf(candidate.x) < 165.0:
 		return false
 	var min_sq: float = min_spacing * min_spacing
 	for existing: Vector2 in placed:
@@ -277,7 +271,7 @@ static func _spawn_prop(
 		var light: PointLight2D = PointLight2D.new()
 		light.name = "TorchLight"
 		light.position = Vector2(0.0, -44.0)
-		light.color = Color(1.0, 0.62, 0.25, 1.0)
+		light.color = Color(0.35, 0.85, 0.72, 1.0)
 		light.energy = 1.15
 		light.texture = LIGHT_TEXTURE
 		light.texture_scale = 2.1
