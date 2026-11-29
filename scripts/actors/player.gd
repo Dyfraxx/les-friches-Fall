@@ -10,6 +10,9 @@ extends CharacterBody2D
 @export var camera_look_ahead: float = 24.0
 @export var camera_look_smooth: float = 4.5
 
+var _dash_cooldown: float = 0.0
+var _dash_time: float = 0.0
+var _dash_direction: Vector2 = Vector2.RIGHT
 var _invuln_timer: float = 0.0
 var _is_dead: bool = false
 var _facing_back: bool = false
@@ -40,9 +43,20 @@ func _physics_process(delta: float) -> void:
 	if _invuln_timer > 0.0:
 		_invuln_timer = maxf(0.0, _invuln_timer - delta)
 
+	_dash_cooldown = maxf(0.0, _dash_cooldown - delta)
 	if not _is_dead:
 		var input_dir: Vector2 = Input.get_vector("move_left", "move_right", "move_up", "move_down")
-		apply_move(input_dir, delta)
+		if Input.is_action_just_pressed("dash") and _dash_cooldown <= 0.0:
+			_dash_direction = input_dir.normalized() if input_dir != Vector2.ZERO else Vector2.LEFT if _anim_sprite.flip_h else Vector2.RIGHT
+			_dash_time = 0.16
+			_dash_cooldown = 1.1
+			_invuln_timer = maxf(_invuln_timer, 0.22)
+		if _dash_time > 0.0:
+			_dash_time -= delta
+			velocity = Vector2(_dash_direction.x, _dash_direction.y * iso_y_scale) * move_speed * 2.6
+			move_and_slide()
+		else:
+			apply_move(input_dir, delta)
 		_update_visual(input_dir, delta)
 		_update_camera(delta)
 		_check_overlapping_hitboxes()
