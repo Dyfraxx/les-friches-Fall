@@ -30,7 +30,8 @@ for sector,terms in enumerate(groups):
         if not candidates:report.append({"sector":sector,"name":term,"status":"missing"});continue
         p=min(candidates,key=lambda x:x.stat().st_size)
         dest=folder/(term+".png")
-        if dest.exists():continue
+        if dest.exists() and "--refresh" not in sys.argv:
+            report.append({"sector":sector,"name":term,"status":"existing","source":str(p)});continue
         raw=folder/(term+".render.png")
         try:
             subprocess.run([str(blender),"--background","--factory-startup","--python-exit-code","1","--python",str(game/"tools/render_landmark.py"),"--",str(p),str(raw)],check=True,timeout=600)
