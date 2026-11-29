@@ -323,6 +323,10 @@ static func _spawn_prop(
 			var car_slot: int = tex.resource_path.get_file().get_basename().trim_prefix("prop_").to_int()
 			var is_vehicle: bool = car_slot >= 6 and car_slot <= 15
 			var is_landmark: bool = tex.resource_path.begins_with("res://assets/friches/landmarks/")
+			if is_landmark:
+				var material_unlit := CanvasItemMaterial.new()
+				material_unlit.light_mode = CanvasItemMaterial.LIGHT_MODE_UNSHADED
+				sprite.material = material_unlit
 			var width_limit: float = 280.0 if is_landmark else (190.0 if is_vehicle else 112.0)
 			var height_limit: float = 310.0 if is_landmark else (145.0 if is_vehicle else 106.0)
 			var factor: float = minf(1.0, minf(width_limit / float(tex.get_width()), height_limit / float(tex.get_height())))
