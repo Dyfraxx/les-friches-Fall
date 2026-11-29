@@ -16,6 +16,7 @@ var _rng: RandomNumberGenerator = RandomNumberGenerator.new()
 
 func _ready() -> void:
 	_rng.randomize()
+	_configure_sector()
 
 
 func _process(delta: float) -> void:
@@ -94,3 +95,28 @@ func _pick_spawn_position(center: Vector2) -> Vector2:
 	pos.x = clampf(pos.x, -ext.x, ext.x)
 	pos.y = clampf(pos.y, -ext.y, ext.y)
 	return pos
+
+
+func _configure_sector() -> void:
+	if wave_table == null:
+		return
+	var state: Node = get_node_or_null("/root/RunState")
+	if state == null:
+		return
+	var value: Variant = state.get("selected_sector")
+	var sector: int = value if value is int else 0
+	if sector == 0:
+		return
+	var profile: WaveTable = wave_table.duplicate() as WaveTable
+	if profile == null:
+		return
+	wave_table = profile
+	match sector:
+		1:
+			wave_table.base_interval_sec = 1.8
+			wave_table.max_live_enemies = 28
+			wave_table.unlock_times_sec = [0.0, 15.0, 30.0, 95.0]
+		2:
+			wave_table.base_interval_sec = 1.25
+			wave_table.max_live_enemies = 35
+			wave_table.unlock_times_sec = [0.0, 35.0, 80.0, 25.0]
