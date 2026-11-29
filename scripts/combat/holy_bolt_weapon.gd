@@ -21,6 +21,8 @@ const DEFAULT_DATA_PATH: String = "res://resources/weapons/holy_bolt.tres"
 @export var projectile_lifetime: float = 1.8
 
 var _cooldown_timer: float = 0.0
+var volley_count: int = 1
+var _upgrade_count: int = 0
 var _controller: WeaponController = null
 var _applying_data: bool = false
 var _cooldown_overridden: bool = false
@@ -50,6 +52,8 @@ func set_controller(controller: WeaponController) -> void:
 
 
 func upgrade() -> void:
+	_upgrade_count += 1
+	volley_count = mini(3, 1 + floori(float(_upgrade_count) / 2.0))
 	damage = maxi(roundi(float(damage) * 1.25), damage + 4)
 	cooldown = maxf(0.35, cooldown * 0.88)
 
@@ -60,11 +64,21 @@ func _physics_process(delta: float) -> void:
 	_cooldown_timer -= delta
 	if _cooldown_timer <= 0.0 and (_controller == null or _controller.wants_attack(&"attack_secondary")):
 		_cooldown_timer = effective_cd
-		fire()
+		fire_volley()
+
+
+func fire_volley() -> void:
+	var aim: Vector2 = _pick_direction()
+	for i: int in range(volley_count):
+		var spread: float = (float(i) - float(volley_count - 1) * 0.5) * 0.24
+		_fire_direction(aim.rotated(spread))
 
 
 func fire() -> HolyBoltProjectile:
-	var dir: Vector2 = _pick_direction()
+	return _fire_direction(_pick_direction())
+
+
+func _fire_direction(dir: Vector2) -> HolyBoltProjectile:
 	var dmg_mult: float = _controller.damage_multiplier if _controller != null else 1.0
 	var final_dmg: int = maxi(1, roundi(float(damage) * dmg_mult))
 	var spawn_pos: Vector2 = global_position + Vector2(0.0, -24.0) + dir * 18.0
