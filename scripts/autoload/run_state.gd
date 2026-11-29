@@ -5,6 +5,20 @@ const DEFAULT_MAX_HP: int = 100
 const DEFAULT_LEVEL: int = 1
 const DEFAULT_REROLLS: int = 3
 
+const HEROES: Dictionary = {
+	"bulbzy": {"hp": 150, "speed": 0.9},
+	"bzzz": {"hp": 80, "speed": 1.35},
+	"skratch": {"hp": 100, "speed": 1.15},
+}
+var selected_hero: String = ""
+ 
+func select_hero(hero: String) -> void:
+	selected_hero = hero if HEROES.has(hero) else ""
+
+func hero_speed() -> float:
+	var profile: Dictionary = HEROES.get(selected_hero, {})
+	return float(profile.get("speed", 1.0))
+
 var time_sec: float = 0.0
 var xp: int = 0
 var level: int = DEFAULT_LEVEL
@@ -23,7 +37,8 @@ func reset() -> void:
 	time_sec = 0.0
 	xp = 0
 	level = DEFAULT_LEVEL
-	max_hp = DEFAULT_MAX_HP
+	var profile: Dictionary = HEROES.get(selected_hero, {})
+	max_hp = int(profile.get("hp", DEFAULT_MAX_HP))
 	hp = max_hp
 	gold = 0
 	rerolls_left = DEFAULT_REROLLS
