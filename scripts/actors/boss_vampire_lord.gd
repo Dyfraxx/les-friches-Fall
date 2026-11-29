@@ -25,7 +25,7 @@ func _ready() -> void:
 	if state != null:
 		var selected: Variant = state.get("selected_sector")
 		var sector_id: int = selected if selected is int else 0
-		_sector = clampi(sector_id, 0, 2)
+		_sector = clampi(sector_id, 0, 7)
 	match _sector:
 		0:
 			boss_name = "Le Collecteur"
@@ -43,6 +43,14 @@ func _ready() -> void:
 			_strike_radius = 80.0
 			_strike_damage = 16
 			_base_tint = Color(0.55, 0.9, 1.0)
+		3, 4, 5, 6, 7:
+			var names: Array[String] = ["Le Dérailleur", "L'Avaleur", "Le Préfet", "Le Régulateur", "La Racine"]
+			boss_name = names[_sector - 3]
+			max_hp = roundi(max_hp * (1.15 + float(_sector - 3) * 0.12))
+			move_speed *= 0.95 + float(_sector - 3) * 0.06
+			_strike_radius = 90.0 + float(_sector - 3) * 9.0
+			_strike_damage = 18 + (_sector - 3) * 2
+			_base_tint = Color(0.85, 0.72, 0.9).lerp(Color(0.55, 1.0, 0.55), float(_sector - 3) / 4.0)
 	hp = max_hp
 	_initial_speed = move_speed
 	if _sprite != null:
