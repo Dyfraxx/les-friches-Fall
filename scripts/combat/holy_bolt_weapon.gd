@@ -58,7 +58,7 @@ func _physics_process(delta: float) -> void:
 	var cd_mult: float = _controller.cooldown_multiplier if _controller != null else 1.0
 	var effective_cd: float = maxf(0.2, cooldown * cd_mult)
 	_cooldown_timer -= delta
-	if _cooldown_timer <= 0.0:
+	if _cooldown_timer <= 0.0 and (_controller == null or _controller.wants_attack(&"attack_secondary")):
 		_cooldown_timer = effective_cd
 		fire()
 
