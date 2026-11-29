@@ -53,5 +53,20 @@ jobs:
       - uses: actions/upload-artifact@v4
         with:
           name: FRICHES-SURVIVORS-Windows
-          path: build/
+          path: |
+            build/FRICHES_SURVIVORS.exe
+            build/LICENSE.txt
+          if-no-files-found: error
+      - name: Export Web
+        run: |
+          mkdir -p build/web
+          godot --headless --path . --export-release "Web" build/web/index.html
+          test -s build/web/index.html
+          test -s build/web/index.wasm
+          test -s build/web/index.pck
+          cp LICENSE build/web/LICENSE.txt
+      - uses: actions/upload-artifact@v4
+        with:
+          name: FRICHES-SURVIVORS-Web
+          path: build/web/
           if-no-files-found: error
