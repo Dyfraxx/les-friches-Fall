@@ -18,6 +18,7 @@ var _mission_status: Label
 var _status_tick: float = 0.0
 var _combat_hint: Label
 var _dash_bar: ProgressBar
+var _contract_label: Label
 
 func _ready() -> void:
 	_sector_stats = Label.new()
@@ -44,6 +45,12 @@ func _ready() -> void:
 	_dash_bar.show_percentage = false
 	_dash_bar.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	add_child(_dash_bar)
+	_contract_label = Label.new()
+	_contract_label.position = Vector2(18, 182)
+	_contract_label.add_theme_font_size_override("font_size", 16)
+	_contract_label.add_theme_color_override("font_color", Color(1.0, 0.84, 0.52))
+	_contract_label.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	add_child(_contract_label)
 	var bus: Node = get_tree().root.get_node_or_null("EventBus")
 	if bus != null:
 		bus.connect("player_hurt", _on_player_hurt)
@@ -75,6 +82,8 @@ func _process(delta: float) -> void:
 	if _sector_stats != null:
 		var state: Node = get_node_or_null("/root/RunState")
 		if state != null and state.has_method("sector_name"):
+			if state.has_method("contract_status"):
+				_contract_label.text = str(state.call("contract_status"))
 			_sector_stats.text = "%s  |  ÉLIMINATIONS : %s" % [state.call("sector_name"), state.get("kills")]
 
 
