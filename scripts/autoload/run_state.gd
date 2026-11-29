@@ -11,6 +11,12 @@ const HEROES: Dictionary = {
 	"skratch": {"hp": 100, "speed": 1.15},
 }
 var selected_hero: String = ""
+var selected_sector: int = 0
+var kills: int = 0
+const SECTOR_NAMES: Array[String] = ["Quartier de Bulbzy", "Cimetière automobile", "Zone industrielle"]
+
+func sector_name() -> String:
+	return SECTOR_NAMES[clampi(selected_sector, 0, SECTOR_NAMES.size() - 1)]
  
 func select_hero(hero: String) -> void:
 	selected_hero = hero if HEROES.has(hero) else ""
@@ -36,6 +42,7 @@ func _ready() -> void:
 
 func reset() -> void:
 	time_sec = 0.0
+	kills = 0
 	xp = 0
 	level = DEFAULT_LEVEL
 	var profile: Dictionary = HEROES.get(selected_hero, {})
