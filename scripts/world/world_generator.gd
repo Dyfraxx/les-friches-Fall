@@ -131,6 +131,18 @@ static func _pick_floor_tile(
 		if absf(local_pos.y) < 105.0 or absf(local_pos.x) < 125.0 or absf(absf(local_pos.x) - 580.0) < 90.0:
 			return TILE_COBBLESTONE
 		return TILE_GRAVEYARD_SOIL if biome_noise.get_noise_2d(float(cell.x), float(cell.y)) > 0.1 else TILE_COBBLESTONE
+	if sector == 3:
+		if absf(local_pos.y) < 110.0 or absf(absf(local_pos.y) - 260.0) < 65.0:
+			return TILE_COBBLESTONE
+		return TILE_DIRT
+	if sector == 4 or sector == 7:
+		if absf(local_pos.y) < 105.0 or absf(local_pos.x) < 125.0:
+			return TILE_DIRT
+		return TILE_GRASS if sector == 7 and biome_noise.get_noise_2d(float(cell.x), float(cell.y)) > 0.0 else TILE_GRAVEYARD_SOIL
+	if sector == 5 or sector == 6:
+		if absf(local_pos.y) < 150.0 or absf(local_pos.x) < 180.0 or absf(absf(local_pos.x) - 700.0) < 80.0:
+			return TILE_COBBLESTONE
+		return TILE_DIRT if sector == 5 else TILE_GRAVEYARD_SOIL
 	# Central cobblestone plaza around player spawn.
 	if absf(local_pos.y) < 105.0 or absf(local_pos.x) < 125.0:
 		return TILE_COBBLESTONE
@@ -181,9 +193,9 @@ static func _generate_props(
 
 	# Install original sector landmarks first, reserving their footprints.
 	var landmark_dir: String = "res://assets/friches/landmarks/%d" % sector
-	var landmark_files: PackedStringArray = ResourceLoader.list_directory(landmark_dir) if DirAccess.dir_exists_absolute(landmark_dir) else PackedStringArray()
+	var landmark_files: PackedStringArray = ResourceLoader.list_directory(landmark_dir)
 	landmark_files.sort()
-	var landmark_positions: Array[Vector2] = [Vector2(-520, -310), Vector2(520, -310), Vector2(-520, 310), Vector2(520, 310)]
+	var landmark_positions: Array[Vector2] = [Vector2(-520, -310), Vector2(520, -310), Vector2(-520, 310), Vector2(520, 310), Vector2(-900, -310), Vector2(900, -310), Vector2(-900, 310), Vector2(900, 310)]
 	var landmark_index: int = 0
 	for file: String in landmark_files:
 		if not file.ends_with(".png") or file.ends_with(".render.png"):
