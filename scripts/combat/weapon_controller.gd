@@ -28,6 +28,19 @@ func _ready() -> void:
 			if whip.has_method("set_controller"):
 				whip.call("set_controller", self)
 
+	var state: Node = get_node_or_null("/root/RunState")
+	if state != null:
+		var hero: String = str(state.get("selected_hero"))
+		match hero:
+			"bulbzy":
+				damage_multiplier = 1.15
+				equip_weapon(preload("res://resources/weapons/spirit_aura.tres"))
+			"bzzz":
+				cooldown_multiplier = 0.8
+				equip_weapon(preload("res://resources/weapons/holy_bolt.tres"))
+			"skratch":
+				damage_multiplier = 1.25
+
 	for data: WeaponData in starting_weapons:
 		if data != null and not has_weapon(data.id):
 			equip_weapon(data)
