@@ -59,9 +59,7 @@ func _on_enemy_died(death_position: Vector2, xp_value: int) -> void:
 		return
 	var state: Node = get_node_or_null("/root/RunState")
 	if state != null:
-		var value: Variant = state.get("kills")
-		var count: int = value if value is int else 0
-		state.set("kills", count + 1)
+		state.call("register_elimination")
 	call_deferred("_spawn_xp_gem", death_position, xp_value)
 
 
