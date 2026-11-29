@@ -171,7 +171,7 @@ func _update_visual(input_dir: Vector2, delta: float) -> void:
 		if _shadow != null:
 			var stride_squash: float = 0.07 if (frame_idx == 1 or frame_idx == 3) else 0.0
 			_shadow.scale = Vector2(0.85 - stride_squash, 0.75 - stride_squash * 0.5)
-		if _anim_sprite.sprite_frames.get_frame_count(target_anim) > 1 and (frame_idx == 0 or frame_idx == 2) and frame_idx != _last_step_frame:
+		if _anim_sprite.sprite_frames.has_animation(target_anim) and _anim_sprite.sprite_frames.get_frame_count(target_anim) > 1 and (frame_idx == 0 or frame_idx == 2) and frame_idx != _last_step_frame:
 			_last_step_frame = frame_idx
 			_spawn_footstep_dust()
 
@@ -224,7 +224,9 @@ func _load_friches_hero(state: Node) -> void:
 	var hero: String = value if value is String else ""
 	if hero.is_empty():
 		return
-	var path: String = "res://assets/friches/heroes/%s.tres" % hero
+	var path: String = "res://assets/friches/heroes/%s_approved.tres" % hero
+	if not ResourceLoader.exists(path):
+		path = "res://assets/friches/heroes/%s.tres" % hero
 	if ResourceLoader.exists(path):
 		var frames: Resource = load(path)
 		if frames is SpriteFrames:
