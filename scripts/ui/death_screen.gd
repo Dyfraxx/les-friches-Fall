@@ -26,14 +26,16 @@ func _ready() -> void:
 
 
 func _on_player_died() -> void:
-	_show_summary("YOU DIED", Color(0.92, 0.28, 0.3, 1.0), "death")
+	_show_summary("MISSION ÉCHOUÉE", Color(0.92, 0.28, 0.3, 1.0), "death")
 
 
 func _on_boss_died() -> void:
-	_show_summary("VICTORY!", Color(0.96, 0.84, 0.48, 1.0), "victory")
+	_show_summary("SECTEUR LIBÉRÉ !", Color(0.96, 0.84, 0.48, 1.0), "victory")
 
 
 func _show_summary(title_text: String, title_color: Color, cause: String) -> void:
+	if not last_cause.is_empty():
+		return
 	last_cause = cause
 	if _title_label != null:
 		_title_label.text = title_text
@@ -41,6 +43,8 @@ func _show_summary(title_text: String, title_color: Color, cause: String) -> voi
 	var time_sec: float = 0.0
 	var level: int = 1
 	var gold: int = 0
+	var kills: int = 0
+	var sector: String = ""
 	var run_state: Node = get_tree().root.get_node_or_null("RunState")
 	if run_state != null:
 		var t_v: Variant = run_state.get("time_sec")
@@ -49,11 +53,16 @@ func _show_summary(title_text: String, title_color: Color, cause: String) -> voi
 		time_sec = t_v if t_v is float else 0.0
 		level = l_v if l_v is int else 1
 		gold = g_v if g_v is int else 0
+		var k_v: Variant = run_state.get("kills")
+		kills = k_v if k_v is int else 0
+		if run_state.has_method("sector_name"):
+			var s_v: Variant = run_state.call("sector_name")
+			sector = s_v if s_v is String else ""
 	var total_sec: int = maxi(0, floori(time_sec))
 	var mins: int = total_sec / 60
 	var secs: int = total_sec % 60
 	if _summary_label != null:
-		_summary_label.text = "Survived %02d:%02d  ·  Level %d  ·  Gold +%d\nCause: %s" % [mins, secs, level, gold, cause]
+		_summary_label.text = "%s\nSurvie %02d:%02d  ·  Niveau %d\nFerraille +%d  ·  Éliminations %d\n%s" % [sector, mins, secs, level, gold, kills, "Victoire" if cause == "victory" else "Défaite"]
 	visible = true
 	get_tree().paused = true
 	if _retry_button != null:
