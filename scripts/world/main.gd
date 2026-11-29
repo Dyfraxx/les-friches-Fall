@@ -39,7 +39,7 @@ func _ready() -> void:
 			tint.color = Color(0.48, 0.70, 0.72, 1.0)
 		_:
 			tint.color = Color(0.76, 0.72, 0.66, 1.0)
-	WorldGenerator.generate(_world, _floor_layer, _wall_layer, arena_half_extents, props, lights, spacing, 175.0, world_seed)
+	WorldGenerator.generate(_world, _floor_layer, _wall_layer, arena_half_extents, props, lights, spacing, 175.0, world_seed, sector)
 	var event_bus: Node = get_tree().root.get_node_or_null("EventBus")
 	if event_bus != null:
 		event_bus.connect("enemy_died", _on_enemy_died)
