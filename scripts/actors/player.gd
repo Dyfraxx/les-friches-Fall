@@ -16,6 +16,7 @@ var _facing_back: bool = false
 var _last_step_frame: int = -1
 var _bob_phase: float = 0.0
 var _shake_strength: float = 0.0
+var _look_offset: Vector2 = Vector2.ZERO
 
 @onready var _anim_sprite: AnimatedSprite2D = $AnimatedSprite2D
 @onready var _shadow: Sprite2D = get_node_or_null("Shadow") as Sprite2D
@@ -109,7 +110,10 @@ func _update_camera(delta: float) -> void:
 	var target_offset: Vector2 = Vector2.ZERO
 	if velocity.length_squared() > 100.0:
 		target_offset = (velocity / move_speed) * camera_look_ahead
-	var base_offset: Vector2 = _camera.offset.lerp(target_offset, clampf(camera_look_smooth * delta, 0.0, 1.0))
+	_look_offset = _look_offset.lerp(target_offset, clampf(camera_look_smooth * delta, 0.0, 1.0))
+	if _look_offset.distance_squared_to(target_offset) < 0.01:
+		_look_offset = target_offset
+	var base_offset: Vector2 = _look_offset
 	if _shake_strength > 0.01:
 		_shake_strength = maxf(0.0, _shake_strength - 22.0 * delta)
 		var jitter: Vector2 = Vector2(
