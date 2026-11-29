@@ -14,6 +14,8 @@ extends Control
 
 
 var _sector_stats: Label
+var _mission_status: Label
+var _status_tick: float = 0.0
 
 func _ready() -> void:
 	_sector_stats = Label.new()
@@ -22,6 +24,12 @@ func _ready() -> void:
 	_sector_stats.add_theme_color_override("font_color", Color(1.0, 0.84, 0.52))
 	_sector_stats.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	add_child(_sector_stats)
+	_mission_status = Label.new()
+	_mission_status.position = Vector2(18, 114)
+	_mission_status.add_theme_font_size_override("font_size", 16)
+	_mission_status.add_theme_color_override("font_color", Color(0.55, 0.9, 0.82))
+	_mission_status.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	add_child(_mission_status)
 	var bus: Node = get_tree().root.get_node_or_null("EventBus")
 	if bus != null:
 		bus.connect("player_hurt", _on_player_hurt)
@@ -37,8 +45,13 @@ func _ready() -> void:
 	_refresh_all()
 
 
-func _process(_delta: float) -> void:
+func _process(delta: float) -> void:
 	_refresh_timer()
+	_status_tick += delta
+	if _status_tick < 0.1:
+		return
+	_status_tick = 0.0
+	_refresh_mission_status()
 	if _sector_stats != null:
 		var state: Node = get_node_or_null("/root/RunState")
 		if state != null and state.has_method("sector_name"):
@@ -57,6 +70,7 @@ func _refresh_all() -> void:
 	_refresh_xp()
 	_refresh_gold()
 	_refresh_timer()
+	_refresh_mission_status()
 
 
 func _refresh_gold() -> void:
@@ -147,3 +161,23 @@ func _on_boss_hp_changed(current_hp: int, max_hp: int) -> void:
 func _on_boss_died() -> void:
 	if _boss_box != null:
 		_boss_box.visible = false
+
+
+func _refresh_mission_status() -> void:
+	if _mission_status == null:
+		return
+	if _boss_box != null and _boss_box.visible:
+		_mission_status.text = "OBJECTIF : NEUTRALISER LE BOSS"
+		return
+	var state: Node = get_node_or_null("/root/RunState")
+	if state == null:
+		return
+	var elapsed_value: Variant = state.get("time_sec")
+	var elapsed: float = elapsed_value if elapsed_value is float else 0.0
+	var spawner: Node = get_node_or_null("../../World/Spawner")
+	var deadline: float = 600.0
+	if spawner != null:
+		var deadline_value: Variant = spawner.get("boss_spawn_time_sec")
+		deadline = deadline_value if deadline_value is float else deadline
+	var remaining: int = maxi(0, ceili(deadline - elapsed))
+	_mission_status.text = "OBJECTIF : SURVIVRE  |  BOSS DANS %02d:%02d" % [remaining / 60, remaining % 60]
