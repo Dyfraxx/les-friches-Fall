@@ -10,6 +10,7 @@ const MAIN_MENU_SCENE_PATH: String = "res://ui/main_menu/main_menu.tscn"
 @onready var _menu_button: Button = $CenterContainer/Panel/Margin/VBox/MenuButton
 
 var last_cause: String = ""
+var _next_button: Button
 
 
 func _ready() -> void:
@@ -19,6 +20,12 @@ func _ready() -> void:
 		_retry_button.pressed.connect(retry)
 	if _menu_button != null:
 		_menu_button.pressed.connect(go_to_menu)
+	_next_button = Button.new()
+	_next_button.text = "SECTEUR SUIVANT"
+	_next_button.custom_minimum_size = Vector2(220, 42)
+	_next_button.hide()
+	_retry_button.get_parent().add_child(_next_button)
+	_next_button.pressed.connect(next_sector)
 	var bus: Node = get_tree().root.get_node_or_null("EventBus")
 	if bus != null:
 		bus.connect("player_died", _on_player_died)
@@ -63,9 +70,13 @@ func _show_summary(title_text: String, title_color: Color, cause: String) -> voi
 	var secs: int = total_sec % 60
 	if _summary_label != null:
 		_summary_label.text = "%s\nSurvie %02d:%02d  ·  Niveau %d\nFerraille +%d  ·  Éliminations %d\n%s" % [sector, mins, secs, level, gold, kills, "Victoire" if cause == "victory" else "Défaite"]
+	var sector_id: Variant = run_state.get("selected_sector") if run_state != null else 0
+	_next_button.visible = cause == "victory" and sector_id is int and sector_id < 2
 	visible = true
 	get_tree().paused = true
-	if _retry_button != null:
+	if _next_button.visible:
+		_next_button.grab_focus()
+	elif _retry_button != null:
 		_retry_button.grab_focus()
 
 
@@ -83,3 +94,15 @@ func go_to_menu() -> void:
 	visible = false
 	get_tree().paused = false
 	get_tree().change_scene_to_file(MAIN_MENU_SCENE_PATH)
+
+
+func next_sector() -> void:
+	if last_cause != "victory":
+		return
+	var state: Node = get_node_or_null("/root/RunState")
+	if state == null:
+		return
+	var sector_id: Variant = state.get("selected_sector")
+	if sector_id is int and sector_id < 2:
+		state.set("selected_sector", sector_id + 1)
+		retry()
