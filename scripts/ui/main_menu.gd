@@ -13,8 +13,18 @@ const ARENA_SCENE_PATH: String = "res://scenes/world/main.tscn"
 @onready var _options_menu: Control = get_node_or_null("OptionsMenu") as Control
 
 
+var _hero_selector: OptionButton
+
 func _ready() -> void:
 	get_tree().paused = false
+	_hero_selector = OptionButton.new()
+	_hero_selector.add_item("BULBZY — 150 PV / Tank")
+	_hero_selector.add_item("BZZZ — 80 PV / Rapide")
+	_hero_selector.add_item("SKRATCH — 100 PV / Agile")
+	_hero_selector.custom_minimum_size = Vector2(280, 44)
+	var menu: VBoxContainer = $CenterContainer/Panel/Margin/VBox
+	menu.add_child(_hero_selector)
+	menu.move_child(_hero_selector, 2)
 	if _play_button != null:
 		_play_button.pressed.connect(play)
 		_play_button.grab_focus()
@@ -70,6 +80,9 @@ func play() -> void:
 		audio.call("play_sfx", "click", 0.0)
 	var run_state: Node = get_tree().root.get_node_or_null("RunState")
 	if run_state != null and run_state.has_method("reset"):
+		if _hero_selector != null and run_state.has_method("select_hero"):
+			var heroes: Array[String] = ["bulbzy", "bzzz", "skratch"]
+			run_state.call("select_hero", heroes[clampi(_hero_selector.selected, 0, 2)])
 		run_state.call("reset")
 	get_tree().change_scene_to_file(ARENA_SCENE_PATH)
 
