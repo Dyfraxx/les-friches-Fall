@@ -153,8 +153,8 @@ func _load_friches_frames() -> void:
 	if key.is_empty():
 		return
 	if _friches_cache.has(key):
-		var cached: Array[Texture2D] = _friches_cache[key]
-		_friches_frames = cached
+		var cached: Array = _friches_cache[key]
+		_friches_frames.assign(cached)
 	else:
 		for i: int in range(32):
 			var path: String = "res://assets/friches/enemies/%s/%02d.png" % [key, i]
