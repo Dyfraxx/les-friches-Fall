@@ -16,6 +16,8 @@ extends Control
 var _sector_stats: Label
 var _mission_status: Label
 var _status_tick: float = 0.0
+var _combat_hint: Label
+var _dash_bar: ProgressBar
 
 func _ready() -> void:
 	_sector_stats = Label.new()
@@ -30,6 +32,18 @@ func _ready() -> void:
 	_mission_status.add_theme_color_override("font_color", Color(0.55, 0.9, 0.82))
 	_mission_status.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	add_child(_mission_status)
+	_combat_hint = Label.new()
+	_combat_hint.position = Vector2(18, 140)
+	_combat_hint.add_theme_font_size_override("font_size", 14)
+	_combat_hint.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	add_child(_combat_hint)
+	_dash_bar = ProgressBar.new()
+	_dash_bar.position = Vector2(18, 164)
+	_dash_bar.size = Vector2(180, 8)
+	_dash_bar.max_value = 1.0
+	_dash_bar.show_percentage = false
+	_dash_bar.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	add_child(_dash_bar)
 	var bus: Node = get_tree().root.get_node_or_null("EventBus")
 	if bus != null:
 		bus.connect("player_hurt", _on_player_hurt)
@@ -52,6 +66,12 @@ func _process(delta: float) -> void:
 		return
 	_status_tick = 0.0
 	_refresh_mission_status()
+	var player: Node = get_tree().get_first_node_in_group("player")
+	if player != null:
+		var cd: Variant = player.get("_dash_cooldown")
+		var remaining: float = float(cd) if cd is float or cd is int else 0.0
+		_dash_bar.value = clampf(1.0 - remaining / 1.1, 0.0, 1.0)
+		_combat_hint.text = "ESQUIVE : " + ("PRÊTE" if remaining <= 0.0 else "RECHARGE") + ("  |  CROIX : ATTAQUE  CARRÉ : TIR  TRIANGLE : AURA  ROND : ESQUIVE" if not Input.get_connected_joypads().is_empty() else "  |  ESPACE : ATTAQUE  E : TIR  Q : AURA  MAJ : ESQUIVE")
 	if _sector_stats != null:
 		var state: Node = get_node_or_null("/root/RunState")
 		if state != null and state.has_method("sector_name"):
