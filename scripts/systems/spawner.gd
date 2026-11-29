@@ -11,6 +11,14 @@ const DEFAULT_BOSS_SCENE: PackedScene = preload("res://scenes/actors/boss_vampir
 
 var _timer: float = 0.0
 var _boss_spawned: bool = false
+var _sector: int = 0
+
+func wave_event_name(run_time: float) -> String:
+	if _boss_spawned:
+		return "AFFRONTEMENT FINAL"
+	if run_time >= 45.0 and fmod(run_time - 45.0, 60.0) < 12.0:
+		return ["RAID DE RUE", "ASSAUT DES RÉCUPÉRATEURS", "ALERTE INDUSTRIELLE"][clampi(_sector, 0, 2)]
+	return "PATROUILLES HOSTILES"
 var _rng: RandomNumberGenerator = RandomNumberGenerator.new()
 
 
@@ -37,6 +45,9 @@ func _process(delta: float) -> void:
 
 	_timer += delta
 	var interval: float = wave_table.get_interval_for_time(run_time)
+	var surge: bool = run_time >= 45.0 and fmod(run_time - 45.0, 60.0) < 12.0
+	if surge:
+		interval *= 0.65
 	if _timer < interval:
 		return
 	_timer -= interval
@@ -46,7 +57,7 @@ func _process(delta: float) -> void:
 		return
 
 	var batch: int = mini(
-		wave_table.get_batch_size_for_time(run_time),
+		wave_table.get_batch_size_for_time(run_time) + (1 if surge else 0),
 		wave_table.max_live_enemies - live_count
 	)
 	var parent_node: Node = get_parent() if get_parent() != null else self
@@ -105,6 +116,7 @@ func _configure_sector() -> void:
 		return
 	var value: Variant = state.get("selected_sector")
 	var sector: int = value if value is int else 0
+	_sector = clampi(sector, 0, 2)
 	if sector == 0:
 		return
 	var profile: WaveTable = wave_table.duplicate() as WaveTable
