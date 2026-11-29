@@ -13,6 +13,24 @@ const HEROES: Dictionary = {
 var selected_hero: String = ""
 var selected_sector: int = 0
 var kills: int = 0
+var contracts_completed: int = 0
+const CONTRACT_TARGETS: Array[int] = [25, 60, 120]
+const CONTRACT_REWARDS: Array[int] = [5, 10, 20]
+
+func register_elimination() -> void:
+	kills += 1
+	while contracts_completed < CONTRACT_TARGETS.size() and kills >= CONTRACT_TARGETS[contracts_completed]:
+		var reward: int = CONTRACT_REWARDS[contracts_completed]
+		contracts_completed += 1
+		gold += reward
+		var bus: Node = get_node_or_null("/root/EventBus")
+		if bus != null:
+			bus.emit_signal("gold_collected", reward, gold)
+
+func contract_status() -> String:
+	if contracts_completed >= CONTRACT_TARGETS.size():
+		return "CONTRATS TERMINÉS : 3/3"
+	return "CONTRAT %d/3 : %d/%d  |  +%d FERRAILLE" % [contracts_completed + 1, kills, CONTRACT_TARGETS[contracts_completed], CONTRACT_REWARDS[contracts_completed]]
 const SECTOR_NAMES: Array[String] = ["Quartier de Bulbzy", "Cimetière automobile", "Zone industrielle"]
 
 func sector_name() -> String:
@@ -43,6 +61,7 @@ func _ready() -> void:
 func reset() -> void:
 	time_sec = 0.0
 	kills = 0
+	contracts_completed = 0
 	xp = 0
 	level = DEFAULT_LEVEL
 	var profile: Dictionary = HEROES.get(selected_hero, {})
