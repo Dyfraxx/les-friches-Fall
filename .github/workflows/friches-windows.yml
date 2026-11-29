@@ -1,0 +1,44 @@
+name: Friches Survivors Windows
+on:
+  workflow_dispatch:
+  push:
+    branches: [friches-survivors]
+permissions:
+  contents: read
+jobs:
+  windows-export:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - name: Install pinned Godot and templates
+        shell: bash
+        run: |
+          set -euxo pipefail
+          TAG=4.8-beta3
+          BASE="https://github.com/godotengine/godot-builds/releases/download/$TAG"
+          curl --fail --location --retry 3 "$BASE/Godot_v${TAG}_linux.x86_64.zip" -o /tmp/godot.zip
+          unzip -q /tmp/godot.zip -d /tmp/godot
+          chmod +x "/tmp/godot/Godot_v${TAG}_linux.x86_64"
+          sudo install "/tmp/godot/Godot_v${TAG}_linux.x86_64" /usr/local/bin/godot
+          godot --version
+          curl --fail --location --retry 3 "$BASE/Godot_v${TAG}_export_templates.tpz" -o /tmp/templates.tpz
+          unzip -q /tmp/templates.tpz -d /tmp/godot-templates
+          VERSION="$(cat /tmp/godot-templates/templates/version.txt | tr -d '\r\n')"
+          mkdir -p "$HOME/.local/share/godot/export_templates/$VERSION"
+          cp -a /tmp/godot-templates/templates/. "$HOME/.local/share/godot/export_templates/$VERSION/"
+      - name: Import resources
+        run: godot --headless --path . --import
+      - name: Smoke test
+        run: godot --headless --path . -s res://scripts/ci/smoke_test.gd
+      - name: Export Windows
+        run: |
+          mkdir -p build
+          godot --headless --path . --export-release "Windows Desktop" build/FRICHES_SURVIVORS.exe
+          test -s build/FRICHES_SURVIVORS.exe
+          cp LICENSE build/LICENSE.txt
+      - uses: actions/upload-artifact@v4
+        with:
+          name: FRICHES-SURVIVORS-Windows
+          path: build/
+          if-no-files-found: error
