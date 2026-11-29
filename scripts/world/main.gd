@@ -41,6 +41,31 @@ func _ready() -> void:
 			spacing = 160.0
 			lights = 10
 			tint.color = Color(0.48, 0.70, 0.72, 1.0)
+		3:
+			props = 26
+			spacing = 155.0
+			lights = 6
+			tint.color = Color(0.62, 0.67, 0.78)
+		4:
+			props = 48
+			spacing = 110.0
+			lights = 4
+			tint.color = Color(0.72, 0.78, 0.42)
+		5:
+			props = 32
+			spacing = 135.0
+			lights = 9
+			tint.color = Color(0.84, 0.53, 0.59)
+		6:
+			props = 28
+			spacing = 145.0
+			lights = 10
+			tint.color = Color(0.62, 0.62, 0.72)
+		7:
+			props = 38
+			spacing = 120.0
+			lights = 5
+			tint.color = Color(0.49, 0.72, 0.51)
 		_:
 			tint.color = Color(0.76, 0.72, 0.66, 1.0)
 	WorldGenerator.generate(_world, _floor_layer, _wall_layer, arena_half_extents, props, lights, spacing, 175.0, world_seed, sector)
