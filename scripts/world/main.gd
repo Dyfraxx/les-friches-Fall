@@ -8,6 +8,10 @@ const COIN_DROP_CHANCE: float = 0.12
 @export var world_seed: int = 0
 @export var arena_half_extents: Vector2 = Vector2(1150.0, 560.0)
 
+const SUPPLY_CACHE_SCRIPT = preload("res://scripts/world/supply_cache.gd")
+var _next_supply_time: float = 35.0
+var _supply_index: int = 0
+
 var _rng: RandomNumberGenerator = RandomNumberGenerator.new()
 
 @onready var _world: Node2D = $World
@@ -52,6 +56,10 @@ func _process(delta: float) -> void:
 		var t_val: Variant = run_state.get("time_sec")
 		var cur_t: float = t_val if t_val is float else 0.0
 		run_state.set("time_sec", cur_t + delta)
+		if cur_t + delta >= _next_supply_time:
+			_next_supply_time += 70.0
+			if get_tree().get_nodes_in_group("supply_caches").size() < 3:
+				call_deferred("_spawn_supply_cache")
 
 
 func _on_enemy_died(death_position: Vector2, xp_value: int) -> void:
@@ -93,3 +101,13 @@ func _spawn_pooled_pickup(key: String, pos: Vector2) -> void:
 		if node_v is Node2D:
 			var n2d: Node2D = node_v
 			n2d.position = pos
+
+
+func _spawn_supply_cache() -> void:
+	if not is_inside_tree() or _world == null:
+		return
+	var cache: Area2D = SUPPLY_CACHE_SCRIPT.new()
+	var points: Array[Vector2] = [Vector2(350, 0), Vector2(-350, 0), Vector2(0, 290), Vector2(0, -290)]
+	cache.position = points[_supply_index % points.size()]
+	_supply_index += 1
+	_world.add_child(cache)
