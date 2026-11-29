@@ -61,6 +61,8 @@ func upgrade() -> void:
 func _physics_process(delta: float) -> void:
 	var cd_mult: float = _controller.cooldown_multiplier if _controller != null else 1.0
 	var effective_cd: float = maxf(0.2, cooldown * cd_mult)
+	if _controller != null:
+		effective_cd *= _controller.ranged_cadence()
 	_cooldown_timer -= delta
 	if _cooldown_timer <= 0.0 and (_controller == null or _controller.wants_attack(&"attack_secondary")):
 		_cooldown_timer = effective_cd
@@ -71,19 +73,28 @@ func fire_volley() -> void:
 	var aim: Vector2 = _pick_direction()
 	if _controller != null and _controller.get_parent().has_method("play_action_animation"):
 		_controller.get_parent().call("play_action_animation", "shoot", aim)
-	for i: int in range(volley_count):
-		var spread: float = (float(i) - float(volley_count - 1) * 0.5) * 0.24
-		_fire_direction(aim.rotated(spread))
+	var count: int = volley_count
+	if _controller != null:
+		count = maxi(count, _controller.ranged_pellets())
+	for i: int in range(count):
+		var spread: float = (float(i) - float(count - 1) * 0.5) * 0.24
+		_fire_direction(aim.rotated(spread), aim)
 
 
 func fire() -> HolyBoltProjectile:
 	return _fire_direction(_pick_direction())
 
 
-func _fire_direction(dir: Vector2) -> HolyBoltProjectile:
+func _fire_direction(dir: Vector2, facing: Vector2 = Vector2.ZERO) -> HolyBoltProjectile:
 	var dmg_mult: float = _controller.damage_multiplier if _controller != null else 1.0
 	var final_dmg: int = maxi(1, roundi(float(damage) * dmg_mult))
 	var spawn_pos: Vector2 = global_position + Vector2(0.0, -24.0) + dir * 18.0
+	if _controller != null:
+		final_dmg = maxi(1, roundi(float(final_dmg) * _controller.ranged_power()))
+		var hero: Player = _controller.get_parent() as Player
+		if hero != null and DisplayServer.get_name() != "headless":
+			var aim: Vector2 = facing if facing != Vector2.ZERO else dir
+			spawn_pos = hero.projectile_origin(aim)
 	var bolt: HolyBoltProjectile = null
 	var pool: Node = get_tree().root.get_node_or_null("PoolManager") if get_tree() != null else null
 	if pool != null and pool.has_method("acquire"):

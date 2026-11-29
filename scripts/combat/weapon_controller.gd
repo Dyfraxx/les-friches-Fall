@@ -5,6 +5,71 @@ extends Node2D
 @export var starting_weapons: Array[WeaponData] = []
 
 var manual_combat: bool = true
+var ranged_mode: int = 0
+var unlocked_modes: int = 1
+var _cache_kills: int = 0
+var _cache_count: int = 0
+const RANGED_NAMES: Array[String] = ["Impulsion", "Rafale", "Dispersion", "Canon lourd"]
+const CACHE_SCRIPT = preload("res://scripts/world/weapon_cache.gd")
+
+func _process(_delta: float) -> void:
+	if Input.is_action_just_pressed("cycle_weapon"):
+		ranged_mode = (ranged_mode + 1) % unlocked_modes
+		_show_arsenal_notice("ARME : " + RANGED_NAMES[ranged_mode])
+
+func ranged_cadence() -> float:
+	var values: Array[float] = [1.0, 0.48, 1.12, 1.55]
+	return values[ranged_mode]
+
+func ranged_power() -> float:
+	var values: Array[float] = [1.0, 0.70, 0.78, 2.5]
+	return values[ranged_mode]
+
+func ranged_pellets() -> int:
+	return 5 if ranged_mode == 2 else 1
+
+func _on_cache_enemy_died(pos: Vector2, _xp: int) -> void:
+	_cache_kills += 1
+	if _cache_kills % 15 != 0:
+		return
+	var world: Node = get_parent().get_parent()
+	if world == null:
+		return
+	var cache := CACHE_SCRIPT.new()
+	cache.controller = self
+	world.call_deferred("add_child", cache)
+	cache.set_deferred("global_position", pos)
+
+func claim_weapon_cache() -> void:
+	_cache_count += 1
+	if unlocked_modes < RANGED_NAMES.size():
+		unlocked_modes += 1
+		ranged_mode = unlocked_modes - 1
+		_show_arsenal_notice("NOUVELLE ARME : " + RANGED_NAMES[ranged_mode])
+	elif not has_weapon("scrap_bomb"):
+		equip_weapon(load("res://resources/weapons/scrap_bomb.tres") as WeaponData)
+		_show_arsenal_notice("BOMBE DE FERRAILLE DÉBLOQUÉE")
+	else:
+		var ids: Array[String] = ["holy_bolt", "scrap_bomb", "whip", "spirit_aura"]
+		for i: int in range(ids.size()):
+			if upgrade_weapon(ids[(_cache_count + i) % ids.size()]):
+				_show_arsenal_notice("ARME AMÉLIORÉE")
+				return
+		damage_multiplier += 0.08
+		_show_arsenal_notice("DÉGÂTS +8%")
+
+func _show_arsenal_notice(message: String) -> void:
+	var notice := Label.new()
+	notice.text = message
+	notice.position = Vector2(-110, -120)
+	notice.z_index = 20
+	notice.add_theme_color_override("font_color", Color(1.0, 0.83, 0.25))
+	add_child(notice)
+	var tween: Tween = notice.create_tween()
+	tween.tween_interval(1.6)
+	tween.tween_property(notice, "modulate:a", 0.0, 0.35)
+	tween.tween_callback(notice.queue_free)
+
 
 func wants_attack(action: StringName) -> bool:
 	# Keep standalone weapon tests and unattended headless simulations automatic.
@@ -21,6 +86,9 @@ var _datas: Dictionary = {}   # String id -> WeaponData
 
 
 func _ready() -> void:
+	var bus: Node = get_node_or_null("/root/EventBus")
+	if bus != null:
+		bus.connect("enemy_died", _on_cache_enemy_died)
 	# Register any pre-placed sibling WhipWeapon on Player for backwards compatibility.
 	var parent_node: Node = get_parent()
 	if parent_node != null:

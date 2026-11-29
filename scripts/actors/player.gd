@@ -11,6 +11,9 @@ extends CharacterBody2D
 @export var camera_look_smooth: float = 4.5
 
 var _action_anim_left: float = 0.0
+var _custom_grounded: bool = false
+var _front_ground_offset: float = -56.0
+var _back_ground_offset: float = -56.0
 var _last_direction: Vector2 = Vector2.RIGHT
 var _dash_cooldown: float = 0.0
 var _dash_time: float = 0.0
@@ -160,6 +163,7 @@ func _update_visual(input_dir: Vector2, delta: float) -> void:
 	if absf(input_dir.x) > 0.1:
 		_anim_sprite.flip_h = input_dir.x < 0.0
 
+	_apply_ground_offset()
 	var speed_ratio: float = clampf(velocity.length() / move_speed, 0.0, 1.0)
 	var is_moving: bool = input_dir != Vector2.ZERO or speed_ratio > 0.08
 	var target_anim: StringName
@@ -244,6 +248,10 @@ func _load_friches_hero(state: Node) -> void:
 			_anim_sprite.material = unlit
 			_anim_sprite.sprite_frames = frames
 			_anim_sprite.play(&"idle_se")
+			_front_ground_offset = _measure_ground_offset(&"idle_se")
+			_back_ground_offset = _measure_ground_offset(&"idle_ne")
+			_custom_grounded = true
+			_apply_ground_offset()
 
 
 func play_action_animation(kind: String, direction: Vector2 = Vector2.ZERO) -> void:
@@ -255,6 +263,9 @@ func play_action_animation(kind: String, direction: Vector2 = Vector2.ZERO) -> v
 		_facing_back = direction.y < 0.0
 	if absf(direction.x) > 0.1:
 		_anim_sprite.flip_h = direction.x < 0.0
+	if kind == "shoot" and direction != Vector2.ZERO:
+		_facing_back = direction.y < -0.35
+	_apply_ground_offset()
 	var clip: StringName = StringName(kind + ("_ne" if _facing_back else "_se"))
 	if not _anim_sprite.sprite_frames.has_animation(clip):
 		return
@@ -262,3 +273,31 @@ func play_action_animation(kind: String, direction: Vector2 = Vector2.ZERO) -> v
 	_anim_sprite.play(clip)
 	_anim_sprite.set_frame_and_progress(0, 0.0)
 	_action_anim_left = float(_anim_sprite.sprite_frames.get_frame_count(clip)) / maxf(1.0, _anim_sprite.sprite_frames.get_animation_speed(clip))
+
+
+func _measure_ground_offset(clip: StringName) -> float:
+	if not _anim_sprite.sprite_frames.has_animation(clip):
+		return -56.0
+	var count: int = _anim_sprite.sprite_frames.get_frame_count(clip)
+	var bottom: float = -INF
+	for i: int in range(count):
+		var tex: Texture2D = _anim_sprite.sprite_frames.get_frame_texture(clip, i)
+		if tex == null:
+			continue
+		var img: Image = tex.get_image()
+		if img == null or img.is_empty():
+			continue
+		var rect: Rect2i = img.get_used_rect()
+		if rect.size.y > 0:
+			bottom = maxf(bottom, float(rect.end.y) - float(img.get_height()) * 0.5)
+	return 2.0 - bottom if bottom != -INF else -56.0
+
+func _apply_ground_offset() -> void:
+	if _custom_grounded:
+		_anim_sprite.offset.y = _back_ground_offset if _facing_back else _front_ground_offset
+
+func projectile_origin(aim: Vector2) -> Vector2:
+	var side: float = 1.0 if aim.x >= 0.0 else -1.0
+	if absf(aim.x) < 0.1:
+		side = -1.0 if _anim_sprite.flip_h else 1.0
+	return global_position + Vector2(side * 20.0, -30.0) + aim.normalized() * 12.0

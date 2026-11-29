@@ -98,6 +98,12 @@ func open_for_level(new_level: int) -> void:
 func _roll_choices() -> void:
 	var candidates: Array[Dictionary] = _build_candidate_pool()
 	candidates.shuffle()
+	for i: int in range(candidates.size()):
+		if str(candidates[i].get("id", "")).begins_with("weapon:"):
+			var weapon_choice: Dictionary = candidates[i]
+			candidates.remove_at(i)
+			candidates.push_front(weapon_choice)
+			break
 	_current_choices.clear()
 	for i: int in range(mini(3, candidates.size())):
 		var choice: Dictionary = candidates[i]
