@@ -76,7 +76,7 @@ func _process(delta: float) -> void:
 	var player: Node = get_tree().get_first_node_in_group("player")
 	if player != null:
 		var cd: Variant = player.get("_dash_cooldown")
-		var remaining: float = float(cd) if cd is float or cd is int else 0.0
+		var remaining: float = cd if cd is float else 0.0
 		_dash_bar.value = clampf(1.0 - remaining / 1.1, 0.0, 1.0)
 		_combat_hint.text = "ESQUIVE : " + ("PRÊTE" if remaining <= 0.0 else "RECHARGE") + ("  |  CROIX : ATTAQUE  CARRÉ : TIR  TRIANGLE : AURA  ROND : ESQUIVE" if not Input.get_connected_joypads().is_empty() else "  |  ESPACE : ATTAQUE  E : TIR  Q : AURA  MAJ : ESQUIVE")
 	if _sector_stats != null:
