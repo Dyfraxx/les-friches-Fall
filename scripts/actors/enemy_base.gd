@@ -22,7 +22,7 @@ var pool_key: String = ""
 var _bob_time: float = 0.0
 var _friches_frames: Array[Texture2D] = []
 var _friches_clock: float = 0.0
-static var _friches_cache: Dictionary = {}
+static var _friches_cache: Dictionary[String, Array] = {}
 var _base_sprite_y: float = 0.0
 var _knockback_vel: Vector2 = Vector2.ZERO
 
@@ -153,9 +153,8 @@ func _load_friches_frames() -> void:
 	if key.is_empty():
 		return
 	if _friches_cache.has(key):
-		var cached: Variant = _friches_cache[key]
-		if cached is Array:
-			_friches_frames.assign(cached as Array)
+		var cached: Array[Texture2D] = _friches_cache[key]
+		_friches_frames = cached
 	else:
 		for i: int in range(32):
 			var path: String = "res://assets/friches/enemies/%s/%02d.png" % [key, i]
