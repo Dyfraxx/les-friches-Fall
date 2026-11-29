@@ -4,6 +4,14 @@ extends Node2D
 
 @export var starting_weapons: Array[WeaponData] = []
 
+var manual_combat: bool = true
+
+func wants_attack(action: StringName) -> bool:
+	# Keep standalone weapon tests and unattended headless simulations automatic.
+	if DisplayServer.get_name() == "headless":
+		return true
+	return not manual_combat or Input.is_action_pressed(action)
+
 var damage_multiplier: float = 1.0
 var cooldown_multiplier: float = 1.0
 
@@ -41,6 +49,11 @@ func _ready() -> void:
 				equip_weapon(preload("res://resources/weapons/holy_bolt.tres") as WeaponData)
 			"skratch":
 				damage_multiplier = 1.25
+
+	if not has_weapon("holy_bolt"):
+		equip_weapon(preload("res://resources/weapons/holy_bolt.tres") as WeaponData)
+	if not has_weapon("spirit_aura"):
+		equip_weapon(preload("res://resources/weapons/spirit_aura.tres") as WeaponData)
 
 	for data: WeaponData in starting_weapons:
 		if data != null and not has_weapon(data.id):
