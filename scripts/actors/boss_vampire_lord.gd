@@ -5,6 +5,14 @@ extends EnemyBase
 @export var boss_name: String = "Vampire Lord"
 var phase: int = 1
 var _initial_speed: float = 88.0
+var _sector: int = 0
+var _attack_clock: float = 0.0
+var _warning_left: float = 0.0
+var _strike_point: Vector2 = Vector2.ZERO
+var _strike_radius: float = 96.0
+var _strike_damage: int = 18
+var _warning_active: bool = false
+var _base_tint: Color = Color.WHITE
 
 
 func _ready() -> void:
@@ -13,6 +21,36 @@ func _ready() -> void:
 	add_to_group("bosses")
 	if data != null and not data.display_name.is_empty():
 		boss_name = data.display_name
+	var state: Node = get_node_or_null("/root/RunState")
+	if state != null:
+		var selected: Variant = state.get("selected_sector")
+		_sector = clampi(selected, 0, 2) if selected is int else 0
+	match _sector:
+		0:
+			boss_name = "Le Collecteur"
+		1:
+			boss_name = "Le Broyeur"
+			max_hp = roundi(max_hp * 1.25)
+			move_speed *= 0.85
+			_strike_radius = 132.0
+			_strike_damage = 24
+			_base_tint = Color(1.0, 0.72, 0.44)
+		2:
+			boss_name = "Le Contremaître"
+			max_hp = roundi(max_hp * 1.1)
+			move_speed *= 1.2
+			_strike_radius = 80.0
+			_strike_damage = 16
+			_base_tint = Color(0.55, 0.9, 1.0)
+	hp = max_hp
+	_initial_speed = move_speed
+	if _sprite != null:
+		_sprite.self_modulate = _base_tint
+	var custom_path: String = "res://assets/friches/bosses/sector_%d.png" % _sector
+	if _sprite != null and ResourceLoader.exists(custom_path):
+		var texture_resource: Resource = load(custom_path)
+		if texture_resource is Texture2D:
+			_sprite.texture = texture_resource
 	var bus: Node = get_tree().root.get_node_or_null("EventBus")
 	if bus != null:
 		bus.emit_signal("boss_spawned", boss_name, max_hp)
@@ -58,4 +96,35 @@ func _update_phase() -> void:
 	if hitbox != null and data != null:
 		hitbox.set("damage", roundi(float(data.contact_damage) * (1.0 + 0.2 * float(phase - 1))))
 	if _sprite != null:
-		_sprite.self_modulate = Color(1.0, 0.75, 0.55) if phase == 2 else Color(1.0, 0.45, 0.35)
+		_sprite.self_modulate = _base_tint * (Color(1.0, 0.75, 0.55) if phase == 2 else Color(1.0, 0.45, 0.35))
+
+## Telegraph a ground attack; player can evade before the impact.
+func _physics_process(delta: float) -> void:
+	if is_dead:
+		return
+	if _warning_active:
+		velocity = Vector2.ZERO
+		_warning_left -= delta
+		if _warning_left <= 0.0:
+			_warning_active = false
+			if is_instance_valid(target) and target.global_position.distance_to(_strike_point) <= _strike_radius and target.has_method("take_damage"):
+				target.call("take_damage", _strike_damage + 4 * (phase - 1))
+			queue_redraw()
+		return
+	super._physics_process(delta)
+	_attack_clock += delta
+	var interval: float = maxf(2.4, (5.0 if _sector == 1 else 4.0 if _sector == 0 else 3.2) - 0.5 * (phase - 1))
+	if _attack_clock >= interval and is_instance_valid(target):
+		_attack_clock = 0.0
+		_strike_point = global_position if _sector == 1 else target.global_position
+		if _sector == 1 and target.global_position.distance_to(global_position) > _strike_radius * 1.7:
+			return
+		_warning_active = true
+		_warning_left = 0.9 if _sector == 1 else 0.7
+		queue_redraw()
+
+func _draw() -> void:
+	if _warning_active:
+		var center: Vector2 = to_local(_strike_point)
+		draw_circle(center, _strike_radius, Color(1.0, 0.2, 0.12, 0.18))
+		draw_arc(center, _strike_radius, 0.0, TAU, 48, Color(1.0, 0.38, 0.14, 0.9), 3.0, true)
