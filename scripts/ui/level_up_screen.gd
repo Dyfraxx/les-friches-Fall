@@ -20,6 +20,7 @@ const WEAPON_DATAS: Array[WeaponData] = [
 	preload("res://resources/weapons/whip.tres"),
 	preload("res://resources/weapons/holy_bolt.tres"),
 	preload("res://resources/weapons/spirit_aura.tres"),
+	preload("res://resources/weapons/scrap_bomb.tres"),
 ]
 
 const PASSIVE_DATAS: Array[PassiveData] = [
@@ -127,7 +128,7 @@ func _build_candidate_pool() -> Array[Dictionary]:
 	for wd: WeaponData in WEAPON_DATAS:
 		if wd == null:
 			continue
-		if (ctrl == null or not ctrl.has_weapon(wd.id)) and save_mgr != null and save_mgr.has_method("is_unlocked"):
+		if wd.id != "scrap_bomb" and (ctrl == null or not ctrl.has_weapon(wd.id)) and save_mgr != null and save_mgr.has_method("is_unlocked"):
 			if save_mgr.call("is_unlocked", wd.id) != true:
 				continue
 		if ctrl != null and ctrl.has_weapon(wd.id):
