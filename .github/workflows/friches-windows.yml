@@ -39,11 +39,23 @@ jobs:
         shell: bash
         run: |
           set -euo pipefail
+          failed=0
+          mkdir -p qa-logs
           for f in scripts/ci/test_*.gd; do
             echo "::group::$f"
-            timeout 90 godot --headless --path . -s "res://$f"
+            log="qa-logs/$(basename "$f").log"
+            if ! timeout 90 godot --headless --path . -s "res://$f" > "$log" 2>&1; then failed=1; fi
+            cat "$log"
+            if grep -Eq "SCRIPT ERROR|Parse Error|Compile Error|Assertion failed" "$log"; then failed=1; fi
             echo "::endgroup::"
           done
+          exit "$failed"
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: regression-logs
+          path: qa-logs/
+          if-no-files-found: ignore
       - name: Export Windows
         run: |
           mkdir -p build
