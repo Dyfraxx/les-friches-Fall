@@ -77,8 +77,9 @@ func _show_summary(title_text: String, title_color: Color, cause: String) -> voi
 		if save != null:
 			var completed: Variant = save.get("cleared_sectors")
 			if completed is Array:
-				_summary_label.text += "\nCampagne : %d/8 secteurs libérés" % completed.size()
-				if completed.size() == 8:
+				var sectors: Array = completed
+				_summary_label.text += "\nCampagne : %d/8 secteurs libérés" % sectors.size()
+				if sectors.size() == 8:
 					_title_label.text = "LES FRICHES SONT LIBÉRÉES !"
 	visible = true
 	get_tree().paused = true
