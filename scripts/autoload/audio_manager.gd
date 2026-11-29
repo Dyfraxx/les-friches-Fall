@@ -19,6 +19,7 @@ func _ready() -> void:
 	_build_music_player()
 	_build_placeholder_sfx()
 	_build_placeholder_music()
+	_load_friches_audio()
 	_connect_event_bus()
 
 
@@ -183,3 +184,22 @@ func _make_loop_drone(root_hz: float, fifth_hz: float, duration_sec: float, gain
 	wav.loop_end = sample_count
 	wav.data = data
 	return wav
+
+
+func _load_friches_audio() -> void:
+	for key: String in ["hit", "death", "gem", "level_up", "click", "hurt", "boss"]:
+		var path: String = "res://assets/friches/audio/%s.wav" % key
+		if ResourceLoader.exists(path):
+			var stream: Resource = load(path)
+			if stream is AudioStream:
+				_sfx_streams[key] = stream
+	for key: String in ["menu", "run"]:
+		var path: String = "res://assets/friches/audio/%s.wav" % key
+		if ResourceLoader.exists(path):
+			var stream: Resource = load(path)
+			if stream is AudioStreamWAV:
+				var wav: AudioStreamWAV = stream.duplicate() as AudioStreamWAV
+				wav.loop_mode = AudioStreamWAV.LOOP_FORWARD
+				wav.loop_begin = 0
+				wav.loop_end = int(wav.get_length() * wav.mix_rate)
+				_music_streams[key] = wav
