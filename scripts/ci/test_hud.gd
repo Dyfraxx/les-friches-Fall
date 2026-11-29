@@ -45,10 +45,10 @@ func _run() -> void:
 	assert(timer_label.text == "01:05", "Expected timer text 01:05, got %s" % timer_label.text)
 
 	bus.emit_signal("player_hurt", 70, 120)
-	assert(hp_label.text == "HP 70 / 120", "Expected HP 70 / 120, got %s" % hp_label.text)
+	assert(hp_label.text == "PV 70 / 120", "Expected PV 70 / 120, got %s" % hp_label.text)
 
 	run_state.call("add_xp", 10)
-	assert(lvl_label.text == "LV 2", "Expected LV 2, got %s" % lvl_label.text)
+	assert(lvl_label.text == "NIV 2", "Expected NIV 2, got %s" % lvl_label.text)
 
 	# T4.6: check boss bar visibility on boss_spawned / boss_died and gold chip
 	var boss_box: Control = main.get_node_or_null("UILayer/Hud/BossBox") as Control
