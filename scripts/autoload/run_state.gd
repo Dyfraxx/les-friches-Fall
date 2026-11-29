@@ -31,7 +31,7 @@ func contract_status() -> String:
 	if contracts_completed >= CONTRACT_TARGETS.size():
 		return "CONTRATS TERMINÉS : 3/3"
 	return "CONTRAT %d/3 : %d/%d  |  +%d FERRAILLE" % [contracts_completed + 1, kills, CONTRACT_TARGETS[contracts_completed], CONTRACT_REWARDS[contracts_completed]]
-const SECTOR_NAMES: Array[String] = ["Quartier de Bulbzy", "Cimetière automobile", "Zone industrielle"]
+const SECTOR_NAMES: Array[String] = ["Quartier de Bulbzy", "Cimetière automobile", "Zone industrielle", "Friches ferroviaires", "Grande décharge", "Quartier rebelle", "Citadelle", "Friches sauvages"]
 
 func sector_name() -> String:
 	return SECTOR_NAMES[clampi(selected_sector, 0, SECTOR_NAMES.size() - 1)]
