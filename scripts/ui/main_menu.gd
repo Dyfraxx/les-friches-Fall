@@ -52,7 +52,7 @@ func _ready() -> void:
 			if next_sector_id >= 0:
 				_sector_selector.select(next_sector_id)
 	var controls := Label.new()
-	controls.text = "Manette : croix / carré / triangle / rond\nClavier : Espace / E / Q / Maj / R (arme)\nManette : R1 change le tir"
+	controls.text = "VERSION R2 — SOL / ARSENAL\nManette : croix / carré / triangle / rond\nClavier : Espace / E / Q / Maj / R (arme)\nManette : R1 change le tir"
 	controls.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	controls.add_theme_font_size_override("font_size", 14)
 	menu.add_child(controls)

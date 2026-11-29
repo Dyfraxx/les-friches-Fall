@@ -12,8 +12,11 @@ extends CharacterBody2D
 
 var _action_anim_left: float = 0.0
 var _custom_grounded: bool = false
-var _front_ground_offset: float = -56.0
-var _back_ground_offset: float = -56.0
+var _art_scale: float = 1.0
+var _frame_bounds: Dictionary[int, Rect2] = {}
+var _art_faces_left: bool = false
+var _aim_visual: Vector2 = Vector2.RIGHT
+var _muzzle_flash: float = 0.0
 var _last_direction: Vector2 = Vector2.RIGHT
 var _dash_cooldown: float = 0.0
 var _dash_time: float = 0.0
@@ -39,11 +42,16 @@ func _ready() -> void:
 		if speed_value is float:
 			move_speed *= speed_value
 	_load_friches_hero(state)
+	_anim_sprite.frame_changed.connect(_apply_ground_offset)
+	_anim_sprite.animation_changed.connect(_apply_ground_offset)
 	if _hurtbox != null:
 		_hurtbox.area_entered.connect(_on_hurtbox_area_entered)
 
 
 func _physics_process(delta: float) -> void:
+	if _muzzle_flash > 0.0:
+		_muzzle_flash = maxf(0.0, _muzzle_flash - delta)
+		queue_redraw()
 	if _invuln_timer > 0.0:
 		_invuln_timer = maxf(0.0, _invuln_timer - delta)
 
@@ -161,7 +169,7 @@ func _update_visual(input_dir: Vector2, delta: float) -> void:
 		_facing_back = false
 
 	if absf(input_dir.x) > 0.1:
-		_anim_sprite.flip_h = input_dir.x < 0.0
+		_anim_sprite.flip_h = (input_dir.x > 0.0) if _art_faces_left else (input_dir.x < 0.0)
 
 	_apply_ground_offset()
 	var speed_ratio: float = clampf(velocity.length() / move_speed, 0.0, 1.0)
@@ -171,7 +179,7 @@ func _update_visual(input_dir: Vector2, delta: float) -> void:
 		target_anim = &"idle_ne" if _facing_back else &"idle_se"
 		_anim_sprite.speed_scale = 1.0
 		_anim_sprite.rotation = lerpf(_anim_sprite.rotation, 0.0, clampf(12.0 * delta, 0.0, 1.0))
-		_anim_sprite.scale = _anim_sprite.scale.lerp(Vector2.ONE, clampf(12.0 * delta, 0.0, 1.0))
+		_anim_sprite.scale = _anim_sprite.scale.lerp(Vector2.ONE * _art_scale, clampf(12.0 * delta, 0.0, 1.0))
 		if _shadow != null:
 			_shadow.scale = _shadow.scale.lerp(Vector2(0.85, 0.75), clampf(12.0 * delta, 0.0, 1.0))
 	else:
@@ -179,7 +187,7 @@ func _update_visual(input_dir: Vector2, delta: float) -> void:
 		_anim_sprite.speed_scale = clampf(speed_ratio * 1.1, 0.45, 1.15)
 		# Preserve artwork geometry: never fake limb movement by stretching the sprite.
 		_anim_sprite.rotation = 0.0
-		_anim_sprite.scale = Vector2.ONE
+		_anim_sprite.scale = Vector2.ONE * _art_scale
 		var frame_idx: int = _anim_sprite.frame
 		if _shadow != null:
 			var stride_squash: float = 0.07 if (frame_idx == 1 or frame_idx == 3) else 0.0
@@ -248,10 +256,14 @@ func _load_friches_hero(state: Node) -> void:
 			_anim_sprite.material = unlit
 			_anim_sprite.sprite_frames = frames
 			_anim_sprite.play(&"idle_se")
-			_front_ground_offset = _measure_ground_offset(&"idle_se")
-			_back_ground_offset = _measure_ground_offset(&"idle_ne")
 			_custom_grounded = true
+			_art_faces_left = path.ends_with("_approved.tres")
+			var tex: Texture2D = _anim_sprite.sprite_frames.get_frame_texture(&"idle_se", 0)
+			var bounds: Rect2 = _texture_bounds(tex)
+			_art_scale = 90.0 / maxf(1.0, bounds.size.y)
+			_anim_sprite.scale = Vector2.ONE * _art_scale
 			_apply_ground_offset()
+			print("FRICHES R2 HERO ", hero, " ", path, " scale=", _art_scale, " bounds=", bounds)
 
 
 func play_action_animation(kind: String, direction: Vector2 = Vector2.ZERO) -> void:
@@ -262,7 +274,7 @@ func play_action_animation(kind: String, direction: Vector2 = Vector2.ZERO) -> v
 	if absf(direction.y) > 0.1:
 		_facing_back = direction.y < 0.0
 	if absf(direction.x) > 0.1:
-		_anim_sprite.flip_h = direction.x < 0.0
+		_anim_sprite.flip_h = (direction.x > 0.0) if _art_faces_left else (direction.x < 0.0)
 	if kind == "shoot" and direction != Vector2.ZERO:
 		_facing_back = direction.y < -0.35
 	_apply_ground_offset()
@@ -272,32 +284,51 @@ func play_action_animation(kind: String, direction: Vector2 = Vector2.ZERO) -> v
 	_anim_sprite.speed_scale = 1.0
 	_anim_sprite.play(clip)
 	_anim_sprite.set_frame_and_progress(0, 0.0)
+	_apply_ground_offset()
 	_action_anim_left = float(_anim_sprite.sprite_frames.get_frame_count(clip)) / maxf(1.0, _anim_sprite.sprite_frames.get_animation_speed(clip))
 
 
-func _measure_ground_offset(clip: StringName) -> float:
-	if not _anim_sprite.sprite_frames.has_animation(clip):
-		return -56.0
-	var count: int = _anim_sprite.sprite_frames.get_frame_count(clip)
-	var bottom: float = -INF
-	for i: int in range(count):
-		var tex: Texture2D = _anim_sprite.sprite_frames.get_frame_texture(clip, i)
-		if tex == null:
-			continue
-		var img: Image = tex.get_image()
-		if img == null or img.is_empty():
-			continue
-		var rect: Rect2i = img.get_used_rect()
-		if rect.size.y > 0:
-			bottom = maxf(bottom, float(rect.end.y) - float(img.get_height()) * 0.5)
-	return 2.0 - bottom if bottom != -INF else -56.0
+func _texture_bounds(tex: Texture2D) -> Rect2:
+	if tex == null:
+		return Rect2(0, 0, 1, 1)
+	var key: int = tex.get_instance_id()
+	if _frame_bounds.has(key):
+		return _frame_bounds[key]
+	var img: Image = tex.get_image()
+	var bounds: Rect2 = Rect2(Vector2.ZERO, tex.get_size())
+	if img != null and not img.is_empty():
+		if img.is_compressed():
+			img.decompress()
+		if not img.is_compressed():
+			var used: Rect2i = img.get_used_rect()
+			if used.size.y > 0:
+				bounds = Rect2(used)
+	_frame_bounds[key] = bounds
+	return bounds
 
 func _apply_ground_offset() -> void:
-	if _custom_grounded:
-		_anim_sprite.offset.y = _back_ground_offset if _facing_back else _front_ground_offset
+	if not _custom_grounded:
+		return
+	var tex: Texture2D = _anim_sprite.sprite_frames.get_frame_texture(_anim_sprite.animation, _anim_sprite.frame)
+	if tex == null:
+		return
+	var bounds: Rect2 = _texture_bounds(tex)
+	# Offset in node position, never in the mirrored texture coordinates.
+	_anim_sprite.offset = Vector2.ZERO
+	_anim_sprite.position.y = 2.0 - (bounds.end.y - tex.get_size().y * 0.5) * _art_scale
 
 func projectile_origin(aim: Vector2) -> Vector2:
-	var side: float = 1.0 if aim.x >= 0.0 else -1.0
-	if absf(aim.x) < 0.1:
-		side = -1.0 if _anim_sprite.flip_h else 1.0
-	return global_position + Vector2(side * 20.0, -30.0) + aim.normalized() * 12.0
+	var d: Vector2 = aim.normalized() if aim.length_squared() > 0.01 else Vector2.RIGHT
+	return global_position + Vector2(0.0, -40.0 if _custom_grounded else -24.0) + d * 32.0
+
+func show_muzzle(aim: Vector2) -> void:
+	_aim_visual = aim.normalized()
+	_muzzle_flash = 0.12
+	queue_redraw()
+
+func _draw() -> void:
+	if _muzzle_flash <= 0.0:
+		return
+	var end: Vector2 = to_local(projectile_origin(_aim_visual))
+	draw_line(end - _aim_visual * 12.0, end, Color(0.3, 0.85, 1.0, 0.9), 4.0, true)
+	draw_circle(end, 6.0, Color(1.0, 0.86, 0.4, 0.9))

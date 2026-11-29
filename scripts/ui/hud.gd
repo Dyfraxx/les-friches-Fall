@@ -19,6 +19,7 @@ var _status_tick: float = 0.0
 var _combat_hint: Label
 var _dash_bar: ProgressBar
 var _contract_label: Label
+var _arsenal_label: Label
 
 func _ready() -> void:
 	_sector_stats = Label.new()
@@ -51,6 +52,12 @@ func _ready() -> void:
 	_contract_label.add_theme_color_override("font_color", Color(1.0, 0.84, 0.52))
 	_contract_label.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	add_child(_contract_label)
+	_arsenal_label = Label.new()
+	_arsenal_label.position = Vector2(18, 207)
+	_arsenal_label.add_theme_font_size_override("font_size", 16)
+	_arsenal_label.add_theme_color_override("font_color", Color(1.0, 0.82, 0.28))
+	_arsenal_label.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	add_child(_arsenal_label)
 	var bus: Node = get_tree().root.get_node_or_null("EventBus")
 	if bus != null:
 		bus.connect("player_hurt", _on_player_hurt)
@@ -75,6 +82,9 @@ func _process(delta: float) -> void:
 	_refresh_mission_status()
 	var player: Node = get_tree().get_first_node_in_group("player")
 	if player != null:
+		var ctrl: WeaponController = player.get_node_or_null("WeaponController") as WeaponController
+		if ctrl != null:
+			_arsenal_label.text = ctrl.arsenal_status() + " | R / R1"
 		var cd: Variant = player.get("_dash_cooldown")
 		var remaining: float = cd if cd is float else 0.0
 		_dash_bar.value = clampf(1.0 - remaining / 1.1, 0.0, 1.0)

@@ -6,7 +6,7 @@ extends Node2D
 
 var manual_combat: bool = true
 var ranged_mode: int = 0
-var unlocked_modes: int = 1
+var unlocked_modes: int = 2
 var _cache_kills: int = 0
 var _cache_count: int = 0
 const RANGED_NAMES: Array[String] = ["Impulsion", "Rafale", "Dispersion", "Canon lourd"]
@@ -16,6 +16,9 @@ func _process(_delta: float) -> void:
 	if Input.is_action_just_pressed("cycle_weapon"):
 		ranged_mode = (ranged_mode + 1) % unlocked_modes
 		_show_arsenal_notice("ARME : " + RANGED_NAMES[ranged_mode])
+
+func arsenal_status() -> String:
+	return "ARME : %s (%d/%d) | CAISSE DANS %d ÉLIM." % [RANGED_NAMES[ranged_mode], unlocked_modes, RANGED_NAMES.size(), 1 + (4 - _cache_kills % 10 + 10) % 10]
 
 func ranged_cadence() -> float:
 	var values: Array[float] = [1.0, 0.48, 1.12, 1.55]
@@ -30,7 +33,7 @@ func ranged_pellets() -> int:
 
 func _on_cache_enemy_died(pos: Vector2, _xp: int) -> void:
 	_cache_kills += 1
-	if _cache_kills % 15 != 0:
+	if _cache_kills % 10 != 5:
 		return
 	var world: Node = get_parent().get_parent()
 	if world == null:

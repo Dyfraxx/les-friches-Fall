@@ -71,6 +71,10 @@ func _physics_process(delta: float) -> void:
 
 func fire_volley() -> void:
 	var aim: Vector2 = _pick_direction()
+	var target: Node2D = _find_nearest_enemy()
+	var hero: Player = _controller.get_parent() as Player if _controller != null else null
+	if hero != null:
+		hero.show_muzzle(aim)
 	if _controller != null and _controller.get_parent().has_method("play_action_animation"):
 		_controller.get_parent().call("play_action_animation", "shoot", aim)
 	var count: int = volley_count
@@ -78,7 +82,16 @@ func fire_volley() -> void:
 		count = maxi(count, _controller.ranged_pellets())
 	for i: int in range(count):
 		var spread: float = (float(i) - float(count - 1) * 0.5) * 0.24
-		_fire_direction(aim.rotated(spread), aim)
+		var trajectory: Vector2 = aim
+		if hero != null and target != null:
+			var hit: Vector2 = target.global_position
+			var shape: Node2D = target.get_node_or_null("Hurtbox/CollisionShape2D") as Node2D
+			if shape != null:
+				hit = shape.global_position
+			var adjusted: Vector2 = hit - hero.projectile_origin(aim)
+			if adjusted.dot(aim) > 0.0:
+				trajectory = adjusted.normalized()
+		_fire_direction(trajectory.rotated(spread), aim)
 
 
 func fire() -> HolyBoltProjectile:
@@ -92,7 +105,7 @@ func _fire_direction(dir: Vector2, facing: Vector2 = Vector2.ZERO) -> HolyBoltPr
 	if _controller != null:
 		final_dmg = maxi(1, roundi(float(final_dmg) * _controller.ranged_power()))
 		var hero: Player = _controller.get_parent() as Player
-		if hero != null and DisplayServer.get_name() != "headless":
+		if hero != null:
 			var aim: Vector2 = facing if facing != Vector2.ZERO else dir
 			spawn_pos = hero.projectile_origin(aim)
 	var bolt: HolyBoltProjectile = null
