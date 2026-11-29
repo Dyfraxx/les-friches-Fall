@@ -17,7 +17,29 @@ var _rng: RandomNumberGenerator = RandomNumberGenerator.new()
 
 func _ready() -> void:
 	_rng.randomize()
-	WorldGenerator.generate(_world, _floor_layer, _wall_layer, arena_half_extents, 30, 8, 135.0, 175.0, world_seed)
+	var state: Node = get_node_or_null("/root/RunState")
+	var sector: int = 0
+	if state != null:
+		var value: Variant = state.get("selected_sector")
+		sector = value if value is int else 0
+	var tint: CanvasModulate = $NightTint
+	var props: int = 30
+	var spacing: float = 135.0
+	var lights: int = 8
+	match sector:
+		1:
+			props = 42
+			spacing = 115.0
+			lights = 5
+			tint.color = Color(0.82, 0.65, 0.49, 1.0)
+		2:
+			props = 24
+			spacing = 160.0
+			lights = 10
+			tint.color = Color(0.48, 0.70, 0.72, 1.0)
+		_:
+			tint.color = Color(0.76, 0.72, 0.66, 1.0)
+	WorldGenerator.generate(_world, _floor_layer, _wall_layer, arena_half_extents, props, lights, spacing, 175.0, world_seed)
 	var event_bus: Node = get_tree().root.get_node_or_null("EventBus")
 	if event_bus != null:
 		event_bus.connect("enemy_died", _on_enemy_died)
@@ -35,6 +57,11 @@ func _process(delta: float) -> void:
 func _on_enemy_died(death_position: Vector2, xp_value: int) -> void:
 	if _world == null:
 		return
+	var state: Node = get_node_or_null("/root/RunState")
+	if state != null:
+		var value: Variant = state.get("kills")
+		var count: int = value if value is int else 0
+		state.set("kills", count + 1)
 	call_deferred("_spawn_xp_gem", death_position, xp_value)
 
 
