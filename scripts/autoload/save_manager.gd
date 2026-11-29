@@ -67,7 +67,8 @@ func load_data(path: String = "") -> bool:
 	if cleared_v is Array:
 		for item: Variant in cleared_v:
 			if item is int and item >= 0 and item < 8 and not cleared_sectors.has(item):
-				cleared_sectors.append(int(item))
+				var sector: int = item if item is int else -1
+				cleared_sectors.append(sector)
 	var fs_v: Variant = cfg.get_value("settings", "fullscreen", false)
 	fullscreen = fs_v if fs_v is bool else false
 
@@ -156,4 +157,5 @@ func _record_sector_victory() -> void:
 	if state != null:
 		var value: Variant = state.get("selected_sector")
 		if value is int:
-			record_sector_clear(int(value))
+			var sector: int = value if value is int else -1
+			record_sector_clear(sector)
