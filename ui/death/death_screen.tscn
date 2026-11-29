@@ -4,7 +4,12 @@
 [ext_resource type="Theme" path="res://ui/theme/game_theme.tres" id="2_thm"]
 
 [sub_resource type="StyleBoxFlat" id="StyleBoxFlat_panel_bg"]
-bg_color = Color(0.11, 0.07, 0.16, 0.94)
+bg_color = Color(0.07, 0.10, 0.11, 0.98)
+border_width_left = 3
+border_width_top = 3
+border_width_right = 3
+border_width_bottom = 3
+border_color = Color(0.58, 0.38, 0.19, 1)
 corner_radius_top_left = 8
 corner_radius_top_right = 8
 corner_radius_bottom_right = 8
@@ -40,7 +45,7 @@ grow_horizontal = 2
 grow_vertical = 2
 
 [node name="Panel" type="PanelContainer" parent="CenterContainer"]
-custom_minimum_size = Vector2(440, 260)
+custom_minimum_size = Vector2(480, 320)
 layout_mode = 2
 
 [node name="PanelBg" type="Panel" parent="CenterContainer/Panel"]
@@ -65,14 +70,14 @@ alignment = 1
 layout_mode = 2
 theme_override_colors/font_color = Color(0.92, 0.28, 0.3, 1)
 theme_override_font_sizes/font_size = 32
-text = "YOU DIED"
+text = "MISSION ÉCHOUÉE"
 horizontal_alignment = 1
 
 [node name="SummaryLabel" type="Label" parent="CenterContainer/Panel/Margin/VBox"]
 layout_mode = 2
 theme_override_colors/font_color = Color(0.92, 0.88, 0.84, 1)
 theme_override_font_sizes/font_size = 18
-text = "Survived 00:00  ·  Level 1"
+text = "Survie 00:00  ·  Niveau 1"
 horizontal_alignment = 1
 
 [node name="RetryButton" type="Button" parent="CenterContainer/Panel/Margin/VBox"]
@@ -80,11 +85,11 @@ custom_minimum_size = Vector2(180, 48)
 layout_mode = 2
 size_flags_horizontal = 4
 theme_override_font_sizes/font_size = 18
-text = "Retry"
+text = "REJOUER"
 
 [node name="MenuButton" type="Button" parent="CenterContainer/Panel/Margin/VBox"]
 custom_minimum_size = Vector2(180, 48)
 layout_mode = 2
 size_flags_horizontal = 4
 theme_override_font_sizes/font_size = 18
-text = "Menu"
+text = "MENU PRINCIPAL"
