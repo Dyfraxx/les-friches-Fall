@@ -73,6 +73,7 @@ func _ready() -> void:
 	if event_bus != null:
 		event_bus.connect("enemy_died", _on_enemy_died)
 		event_bus.emit_signal("run_started")
+	get_tree().paused = false
 
 
 func _process(delta: float) -> void:

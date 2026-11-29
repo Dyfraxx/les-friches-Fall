@@ -52,14 +52,14 @@ func _ensure_prefill(key: String, scene_path: String, target_count: int) -> void
 	# Clean invalid refs after scene reload
 	var valid_all: Array = []
 	for item: Variant in all_arr:
-		if item is Node and is_instance_valid(item):
+		if is_instance_valid(item) and item is Node and not item.is_queued_for_deletion():
 			valid_all.append(item)
 	_all_instances[key] = valid_all
 
 	var free_arr: Array = _free_pools[key]
 	var valid_free: Array = []
 	for item: Variant in free_arr:
-		if item is Node and is_instance_valid(item):
+		if is_instance_valid(item) and item is Node and not item.is_queued_for_deletion():
 			valid_free.append(item)
 	_free_pools[key] = valid_free
 
@@ -102,7 +102,7 @@ func acquire(key: String, target_parent: Node = null) -> Node:
 	var inst: Node = null
 	while not free_arr.is_empty():
 		var candidate_v: Variant = free_arr.pop_back()
-		if candidate_v is Node and is_instance_valid(candidate_v):
+		if is_instance_valid(candidate_v) and candidate_v is Node and not candidate_v.is_queued_for_deletion() and candidate_v.get_parent() == self:
 			inst = candidate_v
 			break
 
@@ -135,7 +135,7 @@ func acquire(key: String, target_parent: Node = null) -> Node:
 
 
 func release(inst: Node) -> void:
-	if inst == null or not is_instance_valid(inst):
+	if not is_instance_valid(inst) or inst.is_queued_for_deletion():
 		return
 	var key_v: Variant = inst.get("pool_key") if "pool_key" in inst else ""
 	var key: String = str(key_v)
@@ -147,8 +147,14 @@ func release(inst: Node) -> void:
 	inst.set_deferred("process_mode", Node.PROCESS_MODE_DISABLED)
 	if inst is CanvasItem:
 		(inst as CanvasItem).visible = false
+	call_deferred("_finish_release", inst, key)
+
+
+func _finish_release(inst: Node, key: String) -> void:
+	if not is_instance_valid(inst) or inst.is_queued_for_deletion() or not inst.is_inside_tree():
+		return
 	if inst.get_parent() != self:
-		inst.call_deferred("reparent", self, false)
+		inst.reparent(self, false)
 	if not _free_pools.has(key):
 		_free_pools[key] = []
 	var free_arr: Array = _free_pools[key]
@@ -162,7 +168,7 @@ func get_total_count(key: String) -> int:
 	var count: int = 0
 	var all_arr: Array = _all_instances[key]
 	for item: Variant in all_arr:
-		if item is Node and is_instance_valid(item):
+		if is_instance_valid(item) and item is Node and not item.is_queued_for_deletion():
 			count += 1
 	return count
 
@@ -173,7 +179,7 @@ func get_free_count(key: String) -> int:
 	var free_arr: Array = _free_pools[key]
 	var count: int = 0
 	for item: Variant in free_arr:
-		if item is Node and is_instance_valid(item):
+		if is_instance_valid(item) and item is Node and not item.is_queued_for_deletion():
 			count += 1
 	return count
 	return count

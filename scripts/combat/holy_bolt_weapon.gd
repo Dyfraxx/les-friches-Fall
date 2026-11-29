@@ -73,10 +73,10 @@ func fire_volley() -> void:
 	var aim: Vector2 = _pick_direction()
 	var target: Node2D = _find_nearest_enemy()
 	var hero: Player = _controller.get_parent() as Player if _controller != null else null
-	if hero != null:
-		hero.show_muzzle(aim)
 	if _controller != null and _controller.get_parent().has_method("play_action_animation"):
 		_controller.get_parent().call("play_action_animation", "shoot", aim)
+	if hero != null:
+		hero.show_muzzle(aim)
 	var count: int = volley_count
 	if _controller != null:
 		count = maxi(count, _controller.ranged_pellets())
@@ -89,7 +89,7 @@ func fire_volley() -> void:
 			if shape != null:
 				hit = shape.global_position
 			var adjusted: Vector2 = hit - hero.projectile_origin(aim)
-			if adjusted.dot(aim) > 0.0:
+			if adjusted.dot(aim) > 0.0 and adjusted.length_squared() > 1.0:
 				trajectory = adjusted.normalized()
 		_fire_direction(trajectory.rotated(spread), aim)
 
@@ -121,6 +121,7 @@ func _fire_direction(dir: Vector2, facing: Vector2 = Vector2.ZERO) -> HolyBoltPr
 		elif get_tree() != null:
 			get_tree().root.add_child(bolt)
 	bolt.setup(spawn_pos, dir, final_dmg, projectile_speed, projectile_lifetime)
+	bolt.z_index = 3
 	return bolt
 
 
@@ -130,7 +131,8 @@ func _pick_direction() -> Vector2:
 		var delta_vec: Vector2 = nearest.global_position - global_position
 		if delta_vec.length_squared() > 0.01:
 			return delta_vec.normalized()
-	return Vector2.RIGHT
+	var hero: Player = _controller.get_parent() as Player if _controller != null else null
+	return hero.aim_forward() if hero != null else Vector2.RIGHT
 
 
 func _find_nearest_enemy() -> Node2D:

@@ -26,7 +26,7 @@ func _ready() -> void:
 func _build_music_player() -> void:
 	_music_player = AudioStreamPlayer.new()
 	_music_player.bus = &"Master"
-	_music_player.volume_db = -14.0
+	_music_player.volume_db = -16.0
 	add_child(_music_player)
 
 
@@ -110,6 +110,7 @@ func get_current_music() -> String:
 
 
 func _on_run_started() -> void:
+	stop_music()
 	play_music("run")
 
 
@@ -126,6 +127,7 @@ func _on_player_hurt(_hp: int, _max_hp: int) -> void:
 
 
 func _on_player_died() -> void:
+	stop_music()
 	play_sfx("death", 0.0)
 
 
@@ -194,12 +196,25 @@ func _load_friches_audio() -> void:
 			if stream is AudioStream:
 				_sfx_streams[key] = stream
 	for key: String in ["menu", "run"]:
-		var path: String = "res://assets/friches/audio/%s.wav" % key
-		if ResourceLoader.exists(path):
+		var candidates: Array[String] = [
+			"res://assets/friches/audio/%s_custom.ogg" % key,
+			"res://assets/friches/audio/%s_custom.wav" % key,
+			"res://assets/friches/audio/%s_r3.wav" % key,
+			"res://assets/friches/audio/%s.wav" % key,
+		]
+		for path: String in candidates:
+			if not ResourceLoader.exists(path):
+				continue
 			var stream: Resource = load(path)
 			if stream is AudioStreamWAV:
 				var wav: AudioStreamWAV = stream.duplicate() as AudioStreamWAV
 				wav.loop_mode = AudioStreamWAV.LOOP_FORWARD
 				wav.loop_begin = 0
-				wav.loop_end = int(wav.get_length() * wav.mix_rate)
+				wav.loop_end = roundi(wav.get_length() * float(wav.mix_rate))
 				_music_streams[key] = wav
+				break
+			if stream is AudioStreamOggVorbis:
+				var ogg: AudioStreamOggVorbis = stream.duplicate() as AudioStreamOggVorbis
+				ogg.loop = true
+				_music_streams[key] = ogg
+				break

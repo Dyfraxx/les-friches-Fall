@@ -17,6 +17,8 @@ var _frame_bounds: Dictionary[int, Rect2] = {}
 var _art_faces_left: bool = false
 var _aim_visual: Vector2 = Vector2.RIGHT
 var _muzzle_flash: float = 0.0
+var _gun_visual: Node2D
+const GUN_VISUAL = preload("res://scripts/combat/gun_visual.gd")
 var _last_direction: Vector2 = Vector2.RIGHT
 var _dash_cooldown: float = 0.0
 var _dash_time: float = 0.0
@@ -44,6 +46,9 @@ func _ready() -> void:
 	_load_friches_hero(state)
 	_anim_sprite.frame_changed.connect(_apply_ground_offset)
 	_anim_sprite.animation_changed.connect(_apply_ground_offset)
+	_gun_visual = GUN_VISUAL.new()
+	_gun_visual.z_index = 2
+	add_child(_gun_visual)
 	if _hurtbox != null:
 		_hurtbox.area_entered.connect(_on_hurtbox_area_entered)
 
@@ -51,7 +56,6 @@ func _ready() -> void:
 func _physics_process(delta: float) -> void:
 	if _muzzle_flash > 0.0:
 		_muzzle_flash = maxf(0.0, _muzzle_flash - delta)
-		queue_redraw()
 	if _invuln_timer > 0.0:
 		_invuln_timer = maxf(0.0, _invuln_timer - delta)
 
@@ -319,16 +323,16 @@ func _apply_ground_offset() -> void:
 
 func projectile_origin(aim: Vector2) -> Vector2:
 	var d: Vector2 = aim.normalized() if aim.length_squared() > 0.01 else Vector2.RIGHT
-	return global_position + Vector2(0.0, -40.0 if _custom_grounded else -24.0) + d * 32.0
+	return global_position + Vector2(0.0, -43.0 if _custom_grounded else -24.0) + d * 40.0
+
+func aim_forward() -> Vector2:
+	return _last_direction
+
+func gun_anchor() -> Vector2:
+	return Vector2(0.0, -43.0 if _custom_grounded else -24.0)
 
 func show_muzzle(aim: Vector2) -> void:
 	_aim_visual = aim.normalized()
 	_muzzle_flash = 0.12
-	queue_redraw()
-
-func _draw() -> void:
-	if _muzzle_flash <= 0.0:
-		return
-	var end: Vector2 = to_local(projectile_origin(_aim_visual))
-	draw_line(end - _aim_visual * 12.0, end, Color(0.3, 0.85, 1.0, 0.9), 4.0, true)
-	draw_circle(end, 6.0, Color(1.0, 0.86, 0.4, 0.9))
+	if is_instance_valid(_gun_visual):
+		_gun_visual.call("fire", gun_anchor(), _aim_visual)

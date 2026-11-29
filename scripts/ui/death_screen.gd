@@ -10,6 +10,7 @@ const MAIN_MENU_SCENE_PATH: String = "res://ui/main_menu/main_menu.tscn"
 @onready var _menu_button: Button = $CenterContainer/Panel/Margin/VBox/MenuButton
 
 var last_cause: String = ""
+var _transitioning: bool = false
 var _next_button: Button
 
 
@@ -90,23 +91,42 @@ func _show_summary(title_text: String, title_color: Color, cause: String) -> voi
 
 
 func retry() -> void:
-	visible = false
-	get_tree().paused = false
+	if _transitioning:
+		return
+	_transitioning = true
+	_retry_button.disabled = true
+	_menu_button.disabled = true
+	_next_button.disabled = true
+	call_deferred("_restart_run")
+
+
+func _restart_run() -> void:
+	var tree: SceneTree = get_tree()
+	if tree == null:
+		return
 	var run_state: Node = get_tree().root.get_node_or_null("RunState")
 	if run_state != null and run_state.has_method("reset"):
 		run_state.call("reset")
-	if get_tree().current_scene != null:
-		get_tree().reload_current_scene()
+	var err: Error = tree.change_scene_to_file("res://scenes/world/main.tscn")
+	if err != OK:
+		_transitioning = false
+		_retry_button.disabled = false
+		_menu_button.disabled = false
+		_next_button.disabled = false
+		push_error("Retry failed: %s" % error_string(err))
 
 
 func go_to_menu() -> void:
+	if _transitioning:
+		return
+	_transitioning = true
 	visible = false
 	get_tree().paused = false
 	get_tree().change_scene_to_file(MAIN_MENU_SCENE_PATH)
 
 
 func next_sector() -> void:
-	if last_cause != "victory":
+	if _transitioning or last_cause != "victory":
 		return
 	var state: Node = get_node_or_null("/root/RunState")
 	if state == null:
