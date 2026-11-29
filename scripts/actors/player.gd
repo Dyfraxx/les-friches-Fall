@@ -17,7 +17,6 @@ var _invuln_timer: float = 0.0
 var _is_dead: bool = false
 var _facing_back: bool = false
 var _last_step_frame: int = -1
-var _bob_phase: float = 0.0
 var _shake_strength: float = 0.0
 var _look_offset: Vector2 = Vector2.ZERO
 
@@ -165,20 +164,18 @@ func _update_visual(input_dir: Vector2, delta: float) -> void:
 	else:
 		target_anim = &"walk_ne" if _facing_back else &"walk_se"
 		_anim_sprite.speed_scale = clampf(speed_ratio * 1.1, 0.45, 1.15)
-		_bob_phase += delta * (10.0 * speed_ratio + 4.0)
-		var target_tilt: float = (velocity.x / move_speed) * 0.045
-		_anim_sprite.rotation = lerpf(_anim_sprite.rotation, target_tilt, clampf(10.0 * delta, 0.0, 1.0))
-		var squash: float = sin(_bob_phase * 2.0) * 0.03 * speed_ratio
-		_anim_sprite.scale = Vector2(1.0 - squash, 1.0 + squash)
+		# Preserve artwork geometry: never fake limb movement by stretching the sprite.
+		_anim_sprite.rotation = 0.0
+		_anim_sprite.scale = Vector2.ONE
 		var frame_idx: int = _anim_sprite.frame
 		if _shadow != null:
 			var stride_squash: float = 0.07 if (frame_idx == 1 or frame_idx == 3) else 0.0
 			_shadow.scale = Vector2(0.85 - stride_squash, 0.75 - stride_squash * 0.5)
-		if (frame_idx == 0 or frame_idx == 2) and frame_idx != _last_step_frame:
+		if _anim_sprite.sprite_frames.get_frame_count(target_anim) > 1 and (frame_idx == 0 or frame_idx == 2) and frame_idx != _last_step_frame:
 			_last_step_frame = frame_idx
 			_spawn_footstep_dust()
 
-	if _anim_sprite.animation != target_anim:
+	if _anim_sprite.sprite_frames.has_animation(target_anim) and _anim_sprite.animation != target_anim:
 		_anim_sprite.play(target_anim)
 
 
