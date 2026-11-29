@@ -19,6 +19,8 @@ const DEFAULT_DATA_PATH: String = "res://resources/weapons/spirit_aura.tres"
 @export var radius: float = 78.0
 
 var _tick_timer: float = 0.0
+var _pulse_visual: float = 0.0
+var _upgrade_count: int = 0
 var _controller: WeaponController = null
 var _applying_data: bool = false
 var _cooldown_overridden: bool = false
@@ -68,6 +70,7 @@ func set_controller(controller: WeaponController) -> void:
 
 
 func upgrade() -> void:
+	_upgrade_count += 1
 	damage = maxi(roundi(float(damage) * 1.3), damage + 3)
 	radius += 12.0
 	cooldown = maxf(0.3, cooldown * 0.9)
@@ -75,7 +78,9 @@ func upgrade() -> void:
 
 
 func _physics_process(delta: float) -> void:
+	_pulse_visual = maxf(0.0, _pulse_visual - delta)
 	if _ring != null:
+		_ring.visible = _pulse_visual > 0.0
 		_ring.rotation += delta * 1.4
 	var cd_mult: float = _controller.cooldown_multiplier if _controller != null else 1.0
 	var effective_cd: float = maxf(0.2, cooldown * cd_mult)
@@ -86,6 +91,9 @@ func _physics_process(delta: float) -> void:
 
 
 func pulse_damage() -> int:
+	_pulse_visual = 0.2
+	if _ring != null:
+		_ring.show()
 	var dmg_mult: float = _controller.damage_multiplier if _controller != null else 1.0
 	var final_dmg: int = maxi(1, roundi(float(damage) * dmg_mult))
 	var hit_count: int = 0
@@ -102,5 +110,17 @@ func pulse_damage() -> int:
 		if body.has_method("take_damage") and not hit_targets.has(body):
 			hit_targets[body] = true
 			body.call("take_damage", final_dmg)
+			hit_count += 1
+	if _upgrade_count >= 2:
+		var extra_targets: int = 1 if _upgrade_count < 4 else 2
+		var candidates: Array[Node2D] = []
+		for enemy: Node in get_tree().get_nodes_in_group("enemies"):
+			if enemy is Node2D and not hit_targets.has(enemy) and enemy.has_method("take_damage"):
+				var actor: Node2D = enemy as Node2D
+				if global_position.distance_to(actor.global_position) <= radius * 1.55:
+					candidates.append(actor)
+		candidates.sort_custom(func(a: Node2D, b: Node2D) -> bool: return global_position.distance_squared_to(a.global_position) < global_position.distance_squared_to(b.global_position))
+		for i: int in range(mini(extra_targets, candidates.size())):
+			candidates[i].call("take_damage", maxi(1, roundi(float(final_dmg) * 0.65)))
 			hit_count += 1
 	return hit_count
