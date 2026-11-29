@@ -13,6 +13,7 @@ const DEFAULT_UNLOCKS: Array[String] = ["whip"]
 
 var save_path: String = DEFAULT_SAVE_PATH
 var meta_gold: int = 0
+var cleared_sectors: Array[int] = []
 var unlocks: Array[String] = DEFAULT_UNLOCKS.duplicate()
 var fullscreen: bool = false
 var master_volume: float = 1.0
@@ -29,10 +30,12 @@ func _ready() -> void:
 		bus.connect("run_started", _on_run_started)
 		bus.connect("player_died", _bank_run_gold)
 		bus.connect("boss_died", _bank_run_gold)
+		bus.connect("boss_died", _record_sector_victory)
 
 
 func reset_to_defaults() -> void:
 	meta_gold = 0
+	cleared_sectors.clear()
 	unlocks = DEFAULT_UNLOCKS.duplicate()
 	fullscreen = false
 	master_volume = 1.0
@@ -60,6 +63,11 @@ func load_data(path: String = "") -> bool:
 				loaded_unlocks.append(s)
 	unlocks = loaded_unlocks
 
+	var cleared_v: Variant = cfg.get_value("meta", "cleared_sectors", [])
+	if cleared_v is Array:
+		for item: Variant in cleared_v:
+			if item is int and item >= 0 and item < 8 and not cleared_sectors.has(item):
+				cleared_sectors.append(item)
 	var fs_v: Variant = cfg.get_value("settings", "fullscreen", false)
 	fullscreen = fs_v if fs_v is bool else false
 
@@ -79,6 +87,7 @@ func save_data(path: String = "") -> Error:
 	var cfg := ConfigFile.new()
 	cfg.set_value("meta", "gold", maxi(0, meta_gold))
 	cfg.set_value("meta", "unlocks", unlocks)
+	cfg.set_value("meta", "cleared_sectors", cleared_sectors)
 	cfg.set_value("settings", "fullscreen", fullscreen)
 	cfg.set_value("settings", "master_volume", clampf(master_volume, 0.0, 1.0))
 	return cfg.save(target)
@@ -133,3 +142,18 @@ func _bank_run_gold() -> void:
 	var run_gold: int = g_v if g_v is int else 0
 	if run_gold > 0:
 		add_meta_gold(run_gold)
+
+
+func record_sector_clear(sector: int) -> bool:
+	if sector < 0 or sector >= 8 or cleared_sectors.has(sector):
+		return false
+	cleared_sectors.append(sector)
+	save_data()
+	return true
+
+func _record_sector_victory() -> void:
+	var state: Node = get_node_or_null("/root/RunState")
+	if state != null:
+		var value: Variant = state.get("selected_sector")
+		if value is int:
+			record_sector_clear(value)

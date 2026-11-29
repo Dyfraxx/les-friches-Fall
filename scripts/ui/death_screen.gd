@@ -72,6 +72,14 @@ func _show_summary(title_text: String, title_color: Color, cause: String) -> voi
 		_summary_label.text = "%s\nSurvie %02d:%02d  ·  Niveau %d\nFerraille +%d  ·  Éliminations %d\n%s" % [sector, mins, secs, level, gold, kills, "Victoire" if cause == "victory" else "Défaite"]
 	var sector_id: Variant = run_state.get("selected_sector") if run_state != null else 0
 	_next_button.visible = cause == "victory" and sector_id is int and sector_id < 7
+	if cause == "victory":
+		var save: Node = get_node_or_null("/root/SaveManager")
+		if save != null:
+			var completed: Variant = save.get("cleared_sectors")
+			if completed is Array:
+				_summary_label.text += "\nCampagne : %d/8 secteurs libérés" % completed.size()
+				if completed.size() == 8:
+					_title_label.text = "LES FRICHES SONT LIBÉRÉES !"
 	visible = true
 	get_tree().paused = true
 	if _next_button.visible:
