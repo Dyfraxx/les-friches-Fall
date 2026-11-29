@@ -179,6 +179,27 @@ static func _generate_props(
 	if local_textures.is_empty():
 		local_textures.assign(PROP_TEXTURES)
 
+	# Install original sector landmarks first, reserving their footprints.
+	var landmark_dir: String = "res://assets/friches/landmarks/%d" % sector
+	var landmark_files: PackedStringArray = ResourceLoader.list_directory(landmark_dir) if DirAccess.dir_exists_absolute(landmark_dir) else PackedStringArray()
+	landmark_files.sort()
+	var landmark_positions: Array[Vector2] = [Vector2(-520, -310), Vector2(520, -310), Vector2(-520, 310), Vector2(520, 310)]
+	var landmark_index: int = 0
+	for file: String in landmark_files:
+		if not file.ends_with(".png") or file.ends_with(".render.png"):
+			continue
+		if landmark_index >= landmark_positions.size():
+			break
+		var landmark: Texture2D = load(landmark_dir + "/" + file) as Texture2D
+		if landmark == null:
+			continue
+		var position: Vector2 = landmark_positions[landmark_index]
+		if absf(position.x) > usable_extents.x or absf(position.y) > usable_extents.y:
+			continue
+		_spawn_prop(world, position, landmark, false, "Landmark%d" % landmark_index)
+		placed_positions.append(position)
+		landmark_index += 1
+
 	# Place braziers in angular sectors so warm light is spread across the arena.
 	var safe_brazier_count: int = maxi(0, brazier_count)
 	for i: int in range(safe_brazier_count):
@@ -301,13 +322,14 @@ static func _spawn_prop(
 		if tex.resource_path.begins_with("res://assets/friches/"):
 			var car_slot: int = tex.resource_path.get_file().get_basename().trim_prefix("prop_").to_int()
 			var is_vehicle: bool = car_slot >= 6 and car_slot <= 15
-			var width_limit: float = 190.0 if is_vehicle else 112.0
-			var height_limit: float = 145.0 if is_vehicle else 106.0
+			var is_landmark: bool = tex.resource_path.begins_with("res://assets/friches/landmarks/")
+			var width_limit: float = 280.0 if is_landmark else (190.0 if is_vehicle else 112.0)
+			var height_limit: float = 310.0 if is_landmark else (145.0 if is_vehicle else 106.0)
 			var factor: float = minf(1.0, minf(width_limit / float(tex.get_width()), height_limit / float(tex.get_height())))
 			sprite.scale = Vector2.ONE * factor
 			var collider: CollisionShape2D = prop.get_node_or_null("CollisionShape2D") as CollisionShape2D
 			if collider != null:
-				var half_width: float = clampf(float(tex.get_width()) * factor * 0.38, 18.0, 76.0)
+				var half_width: float = clampf(float(tex.get_width()) * factor * 0.38, 18.0, 108.0 if is_landmark else 76.0)
 				var footprint: ConvexPolygonShape2D = ConvexPolygonShape2D.new()
 				footprint.points = PackedVector2Array([Vector2(0, -half_width * 0.48 - 8), Vector2(half_width, -8), Vector2(0, half_width * 0.48 - 8), Vector2(-half_width, -8)])
 				collider.shape = footprint
