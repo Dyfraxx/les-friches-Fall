@@ -1,0 +1,17 @@
+{
+  "status": "inventaire de référence, pack privé non vérifié dans CI",
+  "heroes": [
+    "bulbzy",
+    "bzzz",
+    "skratch"
+  ],
+  "localPaths": {
+    "heroes": "assets/friches/heroes",
+    "props": "assets/friches/props",
+    "enemies": "assets/friches/enemies",
+    "audio": "assets/friches/audio"
+  },
+  "source": "FUGUE V51 et illustrations originales fournies",
+  "externalLicenses": "à vérifier individuellement",
+  "publicUpload": false
+}
