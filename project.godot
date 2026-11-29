@@ -75,6 +75,15 @@ move_left={
 "location": 0,
 "echo": false,
 "script": null
+), Object(InputEventJoypadMotion,
+"device": -1,
+"axis": 0,
+"axis_value": -1.0
+), Object(InputEventJoypadButton,
+"device": -1,
+"button_index": 13,
+"pressure": 0.0,
+"pressed": false
 )]
 }
 move_right={
@@ -113,6 +122,15 @@ move_right={
 "location": 0,
 "echo": false,
 "script": null
+), Object(InputEventJoypadMotion,
+"device": -1,
+"axis": 0,
+"axis_value": 1.0
+), Object(InputEventJoypadButton,
+"device": -1,
+"button_index": 14,
+"pressure": 0.0,
+"pressed": false
 )]
 }
 move_up={
@@ -151,6 +169,15 @@ move_up={
 "location": 0,
 "echo": false,
 "script": null
+), Object(InputEventJoypadMotion,
+"device": -1,
+"axis": 1,
+"axis_value": -1.0
+), Object(InputEventJoypadButton,
+"device": -1,
+"button_index": 11,
+"pressure": 0.0,
+"pressed": false
 )]
 }
 move_down={
@@ -189,6 +216,15 @@ move_down={
 "location": 0,
 "echo": false,
 "script": null
+), Object(InputEventJoypadMotion,
+"device": -1,
+"axis": 1,
+"axis_value": 1.0
+), Object(InputEventJoypadButton,
+"device": -1,
+"button_index": 12,
+"pressure": 0.0,
+"pressed": false
 )]
 }
 pause={
@@ -227,6 +263,11 @@ pause={
 "location": 0,
 "echo": false,
 "script": null
+), Object(InputEventJoypadButton,
+"device": -1,
+"button_index": 6,
+"pressure": 0.0,
+"pressed": false
 )]
 }
 
