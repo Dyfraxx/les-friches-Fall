@@ -155,6 +155,15 @@ static func _generate_props(
 		maxf(120.0, arena_half_extents.y - prop_margin.y)
 	)
 	var prop_index: int = 1
+	var local_textures: Array[Texture2D] = []
+	for i: int in range(16):
+		var path: String = "res://assets/friches/props/prop_%02d.png" % i
+		if ResourceLoader.exists(path):
+			var resource: Resource = load(path)
+			if resource is Texture2D:
+				local_textures.append(resource)
+	if local_textures.is_empty():
+		local_textures.assign(PROP_TEXTURES)
 
 	# Place braziers in angular sectors so warm light is spread across the arena.
 	var safe_brazier_count: int = maxi(0, brazier_count)
@@ -187,7 +196,7 @@ static func _generate_props(
 		if pos == Vector2.INF:
 			break
 		placed_positions.append(pos)
-		var tex: Texture2D = PROP_TEXTURES[rng.randi_range(0, PROP_TEXTURES.size() - 1)]
+		var tex: Texture2D = local_textures[rng.randi_range(0, local_textures.size() - 1)]
 		_spawn_prop(world, pos, tex, false, "PropBlock%d" % prop_index)
 		prop_index += 1
 
