@@ -209,4 +209,7 @@ func _refresh_mission_status() -> void:
 		var deadline_value: Variant = spawner.get("boss_spawn_time_sec")
 		deadline = deadline_value if deadline_value is float else deadline
 	var remaining: int = maxi(0, ceili(deadline - elapsed))
-	_mission_status.text = "OBJECTIF : SURVIVRE  |  BOSS DANS %02d:%02d" % [remaining / 60, remaining % 60]
+	var event_name: String = ""
+	if spawner != null and spawner.has_method("wave_event_name"):
+		event_name = "  |  " + str(spawner.call("wave_event_name", elapsed))
+	_mission_status.text = ("OBJECTIF : SURVIVRE  |  BOSS DANS %02d:%02d" % [remaining / 60, remaining % 60]) + event_name
