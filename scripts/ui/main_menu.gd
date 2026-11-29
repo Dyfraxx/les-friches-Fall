@@ -14,6 +14,7 @@ const ARENA_SCENE_PATH: String = "res://scenes/world/main.tscn"
 
 
 var _hero_selector: OptionButton
+var _sector_selector: OptionButton
 
 func _ready() -> void:
 	get_tree().paused = false
@@ -25,6 +26,13 @@ func _ready() -> void:
 	var menu: VBoxContainer = $CenterContainer/Panel/Margin/VBox
 	menu.add_child(_hero_selector)
 	menu.move_child(_hero_selector, 2)
+	_sector_selector = OptionButton.new()
+	_sector_selector.add_item("01 — Quartier de Bulbzy")
+	_sector_selector.add_item("02 — Cimetière automobile")
+	_sector_selector.add_item("03 — Zone industrielle")
+	_sector_selector.custom_minimum_size = Vector2(280, 44)
+	menu.add_child(_sector_selector)
+	menu.move_child(_sector_selector, 3)
 	if _play_button != null:
 		_play_button.pressed.connect(play)
 		_play_button.grab_focus()
@@ -83,6 +91,8 @@ func play() -> void:
 		if _hero_selector != null and run_state.has_method("select_hero"):
 			var heroes: Array[String] = ["bulbzy", "bzzz", "skratch"]
 			run_state.call("select_hero", heroes[clampi(_hero_selector.selected, 0, 2)])
+		if _sector_selector != null:
+			run_state.set("selected_sector", _sector_selector.selected)
 		run_state.call("reset")
 	get_tree().change_scene_to_file(ARENA_SCENE_PATH)
 
