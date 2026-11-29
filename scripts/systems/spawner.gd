@@ -17,7 +17,7 @@ func wave_event_name(run_time: float) -> String:
 	if _boss_spawned:
 		return "AFFRONTEMENT FINAL"
 	if run_time >= 45.0 and fmod(run_time - 45.0, 60.0) < 12.0:
-		return ["RAID DE RUE", "ASSAUT DES RÉCUPÉRATEURS", "ALERTE INDUSTRIELLE"][clampi(_sector, 0, 2)]
+		return ["RAID DE RUE", "ASSAUT DES RÉCUPÉRATEURS", "ALERTE INDUSTRIELLE", "RAID FERROVIAIRE", "HORDE TOXIQUE", "CONTRE-ATTAQUE", "GARDE DE LA CITADELLE", "INVASION MUTANTE"][clampi(_sector, 0, 7)]
 	return "PATROUILLES HOSTILES"
 var _rng: RandomNumberGenerator = RandomNumberGenerator.new()
 
@@ -116,7 +116,7 @@ func _configure_sector() -> void:
 		return
 	var value: Variant = state.get("selected_sector")
 	var sector: int = value if value is int else 0
-	_sector = clampi(sector, 0, 2)
+	_sector = clampi(sector, 0, 7)
 	if sector == 0:
 		return
 	var profile: WaveTable = wave_table.duplicate() as WaveTable
@@ -132,3 +132,8 @@ func _configure_sector() -> void:
 			wave_table.base_interval_sec = 1.25
 			wave_table.max_live_enemies = 35
 			wave_table.unlock_times_sec = [0.0, 35.0, 80.0, 25.0]
+
+		3, 4, 5, 6, 7:
+			wave_table.base_interval_sec = maxf(0.9, 1.65 - float(sector - 3) * 0.12)
+			wave_table.max_live_enemies = mini(40, 30 + (sector - 3) * 2)
+			wave_table.unlock_times_sec = [0.0, 15.0, 35.0, 55.0]
