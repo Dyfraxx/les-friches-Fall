@@ -13,7 +13,15 @@ extends Control
 @onready var _boss_bar: ProgressBar = $BossBox/BossBar
 
 
+var _sector_stats: Label
+
 func _ready() -> void:
+	_sector_stats = Label.new()
+	_sector_stats.position = Vector2(18, 88)
+	_sector_stats.add_theme_font_size_override("font_size", 18)
+	_sector_stats.add_theme_color_override("font_color", Color(1.0, 0.84, 0.52))
+	_sector_stats.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	add_child(_sector_stats)
 	var bus: Node = get_tree().root.get_node_or_null("EventBus")
 	if bus != null:
 		bus.connect("player_hurt", _on_player_hurt)
@@ -31,6 +39,10 @@ func _ready() -> void:
 
 func _process(_delta: float) -> void:
 	_refresh_timer()
+	if _sector_stats != null:
+		var state: Node = get_node_or_null("/root/RunState")
+		if state != null and state.has_method("sector_name"):
+			_sector_stats.text = "%s  |  ÉLIMINATIONS : %s" % [state.call("sector_name"), state.get("kills")]
 
 
 func _refresh_all() -> void:
@@ -82,7 +94,7 @@ func _update_hp(current_hp: int, max_hp: int) -> void:
 		_hp_bar.max_value = float(maxi(1, max_hp))
 		_hp_bar.value = float(maxi(0, current_hp))
 	if _hp_label != null:
-		_hp_label.text = "HP %d / %d" % [maxi(0, current_hp), maxi(1, max_hp)]
+		_hp_label.text = "PV %d / %d" % [maxi(0, current_hp), maxi(1, max_hp)]
 
 
 func _refresh_xp() -> void:
@@ -98,7 +110,7 @@ func _refresh_xp() -> void:
 		var need_v: Variant = run_state.call("xp_needed_for", lvl)
 		need = need_v if need_v is int else need
 	if _level_label != null:
-		_level_label.text = "LV %d" % lvl
+		_level_label.text = "NIV %d" % lvl
 	if _xp_bar != null:
 		_xp_bar.max_value = float(maxi(1, need))
 		_xp_bar.value = float(clampi(cur_xp, 0, need))
