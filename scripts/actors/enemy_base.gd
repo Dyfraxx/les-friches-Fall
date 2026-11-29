@@ -155,7 +155,7 @@ func _load_friches_frames() -> void:
 	if _friches_cache.has(key):
 		var cached: Variant = _friches_cache[key]
 		if cached is Array:
-			_friches_frames.assign(cached)
+			_friches_frames.assign(cached as Array)
 	else:
 		for i: int in range(32):
 			var path: String = "res://assets/friches/enemies/%s/%02d.png" % [key, i]
