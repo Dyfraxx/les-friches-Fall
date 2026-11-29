@@ -25,6 +25,9 @@ var _shake_strength: float = 0.0
 
 func _ready() -> void:
 	add_to_group("player")
+	var state: Node = get_node_or_null("/root/RunState")
+	if state != null and state.has_method("hero_speed"):
+		move_speed *= float(state.call("hero_speed"))
 	if _hurtbox != null:
 		_hurtbox.area_entered.connect(_on_hurtbox_area_entered)
 
