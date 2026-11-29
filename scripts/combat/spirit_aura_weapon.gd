@@ -80,7 +80,7 @@ func _physics_process(delta: float) -> void:
 	var cd_mult: float = _controller.cooldown_multiplier if _controller != null else 1.0
 	var effective_cd: float = maxf(0.2, cooldown * cd_mult)
 	_tick_timer -= delta
-	if _tick_timer <= 0.0:
+	if _tick_timer <= 0.0 and (_controller == null or _controller.wants_attack(&"attack_special")):
 		_tick_timer = effective_cd
 		pulse_damage()
 
