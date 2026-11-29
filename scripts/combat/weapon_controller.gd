@@ -30,7 +30,8 @@ func _ready() -> void:
 
 	var state: Node = get_node_or_null("/root/RunState")
 	if state != null:
-		var hero: String = str(state.get("selected_hero"))
+		var hero_value: Variant = state.get("selected_hero")
+		var hero: String = hero_value if hero_value is String else ""
 		match hero:
 			"bulbzy":
 				damage_multiplier = 1.15
