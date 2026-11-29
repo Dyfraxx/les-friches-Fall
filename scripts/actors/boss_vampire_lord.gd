@@ -13,6 +13,8 @@ var _strike_radius: float = 96.0
 var _strike_damage: int = 18
 var _warning_active: bool = false
 var _base_tint: Color = Color.WHITE
+var _strike_points: Array[Vector2] = []
+var _attack_serial: int = 0
 
 
 func _ready() -> void:
@@ -128,8 +130,12 @@ func _physics_process(delta: float) -> void:
 		_warning_left -= delta
 		if _warning_left <= 0.0:
 			_warning_active = false
-			if is_instance_valid(target) and target.global_position.distance_to(_strike_point) <= _strike_radius and target.has_method("take_damage"):
-				target.call("take_damage", _strike_damage + 4 * (phase - 1))
+			if is_instance_valid(target) and target.has_method("take_damage"):
+				for point: Vector2 in _strike_points:
+					if target.global_position.distance_to(point) <= _strike_radius:
+						target.call("take_damage", _strike_damage + 4 * (phase - 1))
+						break
+			_strike_points.clear()
 			queue_redraw()
 		return
 	super._physics_process(delta)
@@ -140,12 +146,47 @@ func _physics_process(delta: float) -> void:
 		_strike_point = global_position if _sector == 1 else target.global_position
 		if _sector == 1 and target.global_position.distance_to(global_position) > _strike_radius * 1.7:
 			return
+		_strike_points = attack_pattern(target.global_position)
+		_attack_serial += 1
 		_warning_active = true
-		_warning_left = 0.9 if _sector == 1 else 0.7
+		_warning_left = 1.0 if _sector in [1, 4, 6] else 0.8
 		queue_redraw()
 
 func _draw() -> void:
 	if _warning_active:
-		var center: Vector2 = to_local(_strike_point)
-		draw_circle(center, _strike_radius, Color(1.0, 0.2, 0.12, 0.18))
-		draw_arc(center, _strike_radius, 0.0, TAU, 48, Color(1.0, 0.38, 0.14, 0.9), 3.0, true)
+		for point: Vector2 in _strike_points:
+			var center: Vector2 = to_local(point)
+			draw_circle(center, _strike_radius, Color(1.0, 0.2, 0.12, 0.18))
+			draw_arc(center, _strike_radius, 0.0, TAU, 48, Color(1.0, 0.38, 0.14, 0.9), 3.0, true)
+
+
+func attack_pattern(aim: Vector2) -> Array[Vector2]:
+	var points: Array[Vector2] = []
+	var axis: Vector2 = (aim - global_position).normalized()
+	if axis == Vector2.ZERO:
+		axis = Vector2.RIGHT
+	match _sector:
+		0:
+			points.append(aim)
+		1:
+			points.append(global_position)
+		2:
+			for i: int in range(-1, 2):
+				points.append(aim + axis.orthogonal() * float(i) * 145.0)
+		3:
+			for i: int in range(1, 4):
+				points.append(global_position + axis * float(i) * 160.0)
+		4:
+			for i: int in range(3):
+				points.append(aim + Vector2.from_angle(float(i) * TAU / 3.0) * 170.0)
+		5:
+			points.append(aim + axis.orthogonal() * 110.0)
+			points.append(aim - axis.orthogonal() * 110.0)
+		6:
+			for i: int in range(4):
+				points.append(aim + Vector2.from_angle(float(i) * TAU / 4.0) * 210.0)
+		7:
+			points.append(aim)
+			for i: int in range(phase + 1):
+				points.append(aim + Vector2.from_angle(float(i) * TAU / float(phase + 1) + float(_attack_serial) * 0.6) * 220.0)
+	return points

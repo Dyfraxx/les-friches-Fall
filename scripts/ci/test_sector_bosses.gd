@@ -14,6 +14,9 @@ func _run() -> void:
 		boss.set_physics_process(false)
 		assert(boss.boss_name == names[sector])
 		assert(boss.hp == boss.max_hp)
+		var pattern: Array[Vector2] = boss.attack_pattern(Vector2(350, 50))
+		var counts: Array[int] = [1, 1, 3, 3, 3, 2, 4, 3]
+		assert(pattern.size() == counts[sector])
 		boss.free()
 	state.set("selected_sector", 0)
 	print("TEST SECTOR BOSSES PASSED")

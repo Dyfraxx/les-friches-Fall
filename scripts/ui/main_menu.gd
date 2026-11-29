@@ -38,6 +38,24 @@ func _ready() -> void:
 	_sector_selector.custom_minimum_size = Vector2(280, 44)
 	menu.add_child(_sector_selector)
 	menu.move_child(_sector_selector, 3)
+	var save: Node = get_node_or_null("/root/SaveManager")
+	if save != null:
+		var raw: Variant = save.get("cleared_sectors")
+		if raw is Array:
+			var completed: Array = raw
+			var next_sector_id: int = -1
+			for i: int in range(8):
+				if completed.has(i):
+					_sector_selector.set_item_text(i, _sector_selector.get_item_text(i) + " [LIBÉRÉ]")
+				elif next_sector_id < 0:
+					next_sector_id = i
+			if next_sector_id >= 0:
+				_sector_selector.select(next_sector_id)
+	var controls := Label.new()
+	controls.text = "Manette : croix / carré / triangle / rond\nClavier : Espace / E / Q / Maj"
+	controls.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	controls.add_theme_font_size_override("font_size", 14)
+	menu.add_child(controls)
 	if _play_button != null:
 		_play_button.pressed.connect(play)
 		_play_button.grab_focus()
