@@ -26,6 +26,7 @@ func _run() -> void:
 	# Simulate some progress then player death
 	run_state.set("time_sec", 42.0)
 	run_state.set("gold", 33)
+	run_state.set("kills", 12)
 	run_state.call("add_xp", 10) # level -> 2
 	# Dismiss level-up if it opened
 	var lvl_ui: Control = current_scene.get_node_or_null("UILayer/LevelUpScreen") as Control
@@ -41,10 +42,11 @@ func _run() -> void:
 	var summary_lbl: Label = death_ui.get_node_or_null("CenterContainer/Panel/Margin/VBox/SummaryLabel") as Label
 	assert(summary_lbl != null, "SummaryLabel missing")
 	assert(summary_lbl.text.contains("00:42"), "Summary missing survived time")
-	assert(summary_lbl.text.contains("Level 2"), "Summary missing level")
+	assert(summary_lbl.text.contains("Niveau 2"), "Summary missing level")
 	assert(summary_lbl.text.contains("33"), "Summary missing gold earned")
-	assert(summary_lbl.text.contains("death"), "Summary missing death cause")
+	assert(summary_lbl.text.contains("Défaite"), "Summary missing death cause")
 
+	assert(summary_lbl.text.contains("Éliminations 12"), "Summary missing kills")
 	# Retry should unpause, reset RunState, and reload main.tscn
 	death_ui.call("retry")
 	await process_frame
@@ -66,7 +68,7 @@ func _run() -> void:
 	assert(paused, "Tree should pause on boss_died")
 	assert(death_after.visible, "DeathScreen should become visible on boss_died")
 	var summary_vic: Label = death_after.get_node_or_null("CenterContainer/Panel/Margin/VBox/SummaryLabel") as Label
-	assert(summary_vic != null and summary_vic.text.contains("victory"), "Victory summary missing cause")
+	assert(summary_vic != null and summary_vic.text.contains("Victoire"), "Victory summary missing cause")
 	assert(summary_vic.text.contains("02:05"), "Victory summary missing time")
 	assert(summary_vic.text.contains("99"), "Victory summary missing gold")
 
