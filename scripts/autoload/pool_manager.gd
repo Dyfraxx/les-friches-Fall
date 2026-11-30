@@ -52,14 +52,14 @@ func _ensure_prefill(key: String, scene_path: String, target_count: int) -> void
 	# Clean invalid refs after scene reload
 	var valid_all: Array = []
 	for item: Variant in all_arr:
-		if is_instance_valid(item) and item is Node and not item.is_queued_for_deletion():
+		if _is_live_node(item):
 			valid_all.append(item)
 	_all_instances[key] = valid_all
 
 	var free_arr: Array = _free_pools[key]
 	var valid_free: Array = []
 	for item: Variant in free_arr:
-		if is_instance_valid(item) and item is Node and not item.is_queued_for_deletion():
+		if _is_live_node(item):
 			valid_free.append(item)
 	_free_pools[key] = valid_free
 
@@ -102,9 +102,11 @@ func acquire(key: String, target_parent: Node = null) -> Node:
 	var inst: Node = null
 	while not free_arr.is_empty():
 		var candidate_v: Variant = free_arr.pop_back()
-		if is_instance_valid(candidate_v) and candidate_v is Node and not candidate_v.is_queued_for_deletion() and candidate_v.get_parent() == self:
-			inst = candidate_v
-			break
+		if _is_live_node(candidate_v):
+			var candidate: Node = candidate_v if candidate_v is Node else null
+			if candidate != null and candidate.get_parent() == self:
+				inst = candidate
+				break
 
 	if inst == null:
 		var scene_v: Variant = _scenes.get(key, null)
@@ -168,7 +170,7 @@ func get_total_count(key: String) -> int:
 	var count: int = 0
 	var all_arr: Array = _all_instances[key]
 	for item: Variant in all_arr:
-		if is_instance_valid(item) and item is Node and not item.is_queued_for_deletion():
+		if _is_live_node(item):
 			count += 1
 	return count
 
@@ -179,7 +181,14 @@ func get_free_count(key: String) -> int:
 	var free_arr: Array = _free_pools[key]
 	var count: int = 0
 	for item: Variant in free_arr:
-		if is_instance_valid(item) and item is Node and not item.is_queued_for_deletion():
+		if _is_live_node(item):
 			count += 1
 	return count
 	return count
+
+
+func _is_live_node(value: Variant) -> bool:
+	if not is_instance_valid(value):
+		return false
+	var node: Node = value if value is Node else null
+	return node != null and not node.is_queued_for_deletion()
