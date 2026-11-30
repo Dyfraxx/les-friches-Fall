@@ -8,6 +8,7 @@ const COIN_DROP_CHANCE: float = 0.12
 @export var world_seed: int = 0
 @export var arena_half_extents: Vector2 = Vector2(1150.0, 560.0)
 
+const PAUSE_MENU_SCRIPT = preload("res://scripts/ui/run_pause.gd")
 const SUPPLY_CACHE_SCRIPT = preload("res://scripts/world/supply_cache.gd")
 var _next_supply_time: float = 35.0
 var _supply_index: int = 0
@@ -73,6 +74,8 @@ func _ready() -> void:
 	if event_bus != null:
 		event_bus.connect("enemy_died", _on_enemy_died)
 		event_bus.emit_signal("run_started")
+	var pause_menu: Control = PAUSE_MENU_SCRIPT.new()
+	$UILayer.add_child(pause_menu)
 	get_tree().paused = false
 
 

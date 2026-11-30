@@ -19,3 +19,8 @@ mono_crash.*.json
 *.swp
 *.swo
 *~
+
+# Original NOXLY assets and local release output are not public source assets.
+/assets/friches/
+/build/
+/qa-logs/

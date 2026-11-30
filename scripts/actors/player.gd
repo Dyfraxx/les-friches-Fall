@@ -12,6 +12,8 @@ extends CharacterBody2D
 
 var _action_anim_left: float = 0.0
 var _custom_grounded: bool = false
+const GROUND_CONTACT_Y: float = 6.0
+var _contact_shadow: Polygon2D
 var _art_scale: float = 1.0
 var _frame_bounds: Dictionary[int, Rect2] = {}
 var _art_faces_left: bool = false
@@ -129,6 +131,8 @@ func take_damage(amount: int) -> void:
 		play_action_animation("death")
 		_is_dead = true
 		velocity = Vector2.ZERO
+		if _anim_sprite != null:
+			_anim_sprite.process_mode = Node.PROCESS_MODE_ALWAYS
 		if _anim_sprite != null and not String(_anim_sprite.animation).begins_with("death_"):
 			_anim_sprite.stop()
 		if event_bus != null:
@@ -266,8 +270,10 @@ func _load_friches_hero(state: Node) -> void:
 			var bounds: Rect2 = _texture_bounds(tex)
 			_art_scale = 90.0 / maxf(1.0, bounds.size.y)
 			_anim_sprite.scale = Vector2.ONE * _art_scale
+			_anim_sprite.texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR
+			_setup_contact_shadow()
 			_apply_ground_offset()
-			print("FRICHES R2 HERO ", hero, " ", path, " scale=", _art_scale, " bounds=", bounds)
+			print("FRICHES RC1 HERO ", hero, " ", path, " scale=", _art_scale, " bounds=", bounds)
 
 
 func play_action_animation(kind: String, direction: Vector2 = Vector2.ZERO) -> void:
@@ -307,6 +313,15 @@ func _texture_bounds(tex: Texture2D) -> Rect2:
 			var used: Rect2i = img.get_used_rect()
 			if used.size.y > 0:
 				bounds = Rect2(used)
+				# Ignore faint antialiasing and isolated pixels beneath the actual feet.
+				for y: int in range(used.end.y - 1, used.position.y - 1, -1):
+					var opaque: int = 0
+					for x: int in range(used.position.x, used.end.x):
+						if img.get_pixel(x, y).a >= 0.4:
+							opaque += 1
+					if opaque >= 3:
+						bounds.size.y = float(y + 1 - used.position.y)
+						break
 	_frame_bounds[key] = bounds
 	return bounds
 
@@ -319,7 +334,29 @@ func _apply_ground_offset() -> void:
 	var bounds: Rect2 = _texture_bounds(tex)
 	# Offset in node position, never in the mirrored texture coordinates.
 	_anim_sprite.offset = Vector2.ZERO
-	_anim_sprite.position.y = 2.0 - (bounds.end.y - tex.get_size().y * 0.5) * _art_scale
+	_anim_sprite.position.y = GROUND_CONTACT_Y - (bounds.end.y - tex.get_size().y * 0.5) * _anim_sprite.scale.y
+	if is_instance_valid(_contact_shadow):
+		_contact_shadow.position.x = (bounds.get_center().x - tex.get_size().x * 0.5) * _anim_sprite.scale.x * (-1.0 if _anim_sprite.flip_h else 1.0)
+
+func _setup_contact_shadow() -> void:
+	if _shadow != null:
+		_shadow.position.y = GROUND_CONTACT_Y
+		var material_unlit := CanvasItemMaterial.new()
+		material_unlit.light_mode = CanvasItemMaterial.LIGHT_MODE_UNSHADED
+		_shadow.material = material_unlit
+	_contact_shadow = Polygon2D.new()
+	var points := PackedVector2Array()
+	for i: int in range(32):
+		var angle: float = TAU * float(i) / 32.0
+		points.append(Vector2(cos(angle) * 17.0, sin(angle) * 5.0))
+	_contact_shadow.polygon = points
+	_contact_shadow.color = Color(0.035, 0.025, 0.04, 0.72)
+	_contact_shadow.position.y = GROUND_CONTACT_Y
+	_contact_shadow.z_index = -1
+	var shadow_material := CanvasItemMaterial.new()
+	shadow_material.light_mode = CanvasItemMaterial.LIGHT_MODE_UNSHADED
+	_contact_shadow.material = shadow_material
+	add_child(_contact_shadow)
 
 func projectile_origin(aim: Vector2) -> Vector2:
 	var d: Vector2 = aim.normalized() if aim.length_squared() > 0.01 else Vector2.RIGHT

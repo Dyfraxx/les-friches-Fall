@@ -15,6 +15,8 @@ func _run() -> void:
 		var img: Image = Image.create(256, 256, false, Image.FORMAT_RGBA8)
 		img.fill(Color.TRANSPARENT)
 		img.fill_rect(Rect2i(70, y - 70, 60, 70), Color.WHITE)
+		img.set_pixel(100, 230, Color(1.0, 1.0, 1.0, 0.02))
+		img.set_pixel(110, 231, Color.WHITE)
 		frames.add_frame(&"walk_se", ImageTexture.create_from_image(img))
 	sprite.sprite_frames = frames
 	player.set("_custom_grounded", true)
@@ -25,7 +27,7 @@ func _run() -> void:
 		sprite.frame = i
 		player.call("_apply_ground_offset")
 		var bottom: float = 100.0 if i == 0 else 145.0
-		assert(absf(sprite.position.y + bottom - 128.0 - 2.0) < 0.1)
+		assert(absf(sprite.position.y + bottom - 128.0 - 6.0) < 0.1)
 	assert(player.projectile_origin(Vector2.RIGHT).x > player.global_position.x)
 	assert(player.projectile_origin(Vector2.LEFT).x < player.global_position.x)
 	var ctrl: WeaponController = player.get_node("WeaponController") as WeaponController
